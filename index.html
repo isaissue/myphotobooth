@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#85ced1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="My Photobooth">
+
+<title>My Photobooth</title>
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Chiron+GoRound+TC:wght@400;700&family=LXGW+WenKai+TC&family=Mochiy+Pop+One&family=Pacifico&family=Roboto+Slab:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* Palette: Pantone 2027 Aqua Splash (14-4812) leads, deep sea ink, coral accent */
+:root{--aqua:#85ced1;--aquad:#3f9fa3;--bg:#eef8f8;--ink:#0f3438;--acc:#ff6f61;--sun:#ffe27a;--card:#fff;--line:#b5dfe1;--muted:#4d7478;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Chiron GoRound TC",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.pop{font-family:"Mochiy Pop One","Chiron GoRound TC",sans-serif;font-weight:400;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+.btn{min-height:44px;padding:9px 20px;border-radius:999px;background:var(--card);border:2px solid var(--ink);font-weight:700;box-shadow:0 3px 0 var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.btn.main{background:var(--acc);color:#fff}.btn.sun{background:var(--sun)}.btn.aq{background:var(--aqua)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hide{display:none!important}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.note{color:var(--muted);font-size:14px;margin:0}
+main{max-width:1240px;margin:auto;padding:20px 16px 48px}
+.opt,.chips button{padding:8px 14px;border-radius:999px;border:2px solid var(--ink);font-size:14px;font-weight:700;min-height:40px;background:#fff}
+.opt.on,.chips button.on{background:var(--ink);color:#fff}
+.link{color:var(--aquad);font-weight:700;text-decoration:underline;justify-self:start;min-height:32px;cursor:pointer;display:inline-flex;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:20;background:var(--aqua);color:var(--ink);border-bottom:3px solid var(--ink)}
+.hd{max-width:1240px;margin:auto;display:flex;align-items:center;gap:12px 20px;padding:10px 16px;flex-wrap:wrap}
+.logo{font-size:24px;margin:0}.logo small{font-size:16px;opacity:.8}
+.steps{display:flex;gap:6px;margin:0 0 0 auto;padding:0;list-style:none;flex-wrap:wrap}
+.steps li{padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.35);font-size:14px;font-weight:700}
+.steps li.on{background:var(--ink);color:#fff}.steps li.done{background:#fff}
+.lang{display:flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff}
+.lang button{padding:6px 14px;font-weight:700;font-size:14px;min-height:36px}.lang button.on{background:var(--ink);color:#fff}
+</style>
+<header><div class="hd"><h1 class="logo"><button id="homeBtn" style="font:inherit;color:inherit">My Photobooth</button></h1>
+<ol class="steps" id="steps"><li><span data-en="1 Frame" data-zh="1 相框">1 Frame</span></li><li><span data-en="2 Shoot" data-zh="2 拍照">2 Shoot</span></li><li><span data-en="3 Choose" data-zh="3 揀相">3 Choose</span></li><li><span data-en="4 Decorate" data-zh="4 裝飾">4 Decorate</span></li></ol>
+<div class="lang" role="group" aria-label="Language 語言"><button data-lang="en">EN</button><button data-lang="zh">繁中</button></div></div></header>
+
+<main>
+<style>
+.wizhead{display:flex;flex-wrap:wrap;align-items:end;gap:10px 24px;margin-bottom:20px}
+.wizhead h2{font-size:clamp(32px,5vw,48px);margin:0}.wizhead p{margin:6px 0 0}
+.dots{display:flex;gap:6px;margin-left:auto;align-items:center;font-weight:700;font-size:14px}
+.dots i{width:34px;height:8px;border-radius:9px;background:var(--line)}.dots i.on{background:var(--ink)}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:700px){.counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ccard{background:#fff;border:2px solid var(--ink);border-radius:24px;padding:22px 14px;display:grid;justify-items:center;gap:10px;box-shadow:0 5px 0 var(--ink);transition:transform .15s;text-align:center}
+.ccard:hover{transform:translateY(-4px) rotate(-1deg)}
+.ccard .num{font:400 clamp(64px,9vw,104px)/1 "Mochiy Pop One",sans-serif;color:var(--aquad);text-shadow:4px 4px 0 var(--sun)}
+.ccard b{font-size:17px}.ccard span{font-size:14px;color:var(--muted)}
+.mini{display:grid;gap:4px;width:72px;height:72px;padding:6px;background:var(--aqua);border-radius:8px;border:2px solid var(--ink)}
+.mini i{background:#fff;border-radius:3px}
+.oris{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:720px}
+.oshape{border:3px solid var(--ink);border-radius:10px;background:repeating-linear-gradient(45deg,var(--aqua) 0 10px,#a6dcde 10px 20px)}
+.preview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:24px;align-items:start}
+@media(max-width:760px){.preview{grid-template-columns:minmax(0,1fr)}}
+.pvbig{background:repeating-conic-gradient(#dff1f2 0 25%,#ecf8f8 0 50%) 0 0/26px 26px;border:2px solid var(--ink);border-radius:24px;padding:24px;display:flex;justify-content:center;align-items:center;min-height:420px}
+.pvbig canvas{max-width:100%;max-height:62vh;width:auto;height:auto;box-shadow:0 12px 30px rgba(15,52,56,.25)}
+.lays{display:grid;gap:10px}
+.lay{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:10px;text-align:left}
+.lay.on{background:var(--sun)}
+.lay canvas{height:64px;width:auto;max-width:96px;border-radius:2px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.lay b{display:block}.lay span{font-size:13px;color:var(--muted)}
+.tpl{background:#fff;border:2px dashed var(--aquad);border-radius:16px;padding:14px;display:grid;gap:8px}.tpl p{margin:0}
+</style>
+<style>
+#sHome{display:grid;justify-items:center;gap:10px;padding-top:4px}
+#booth{width:100%;max-width:460px;max-height:calc(100dvh - 150px);filter:drop-shadow(0 14px 22px rgba(15,52,56,.28))}
+#enter{cursor:pointer;outline:none}#enter:focus-visible rect:last-child,#enter:hover rect:last-child{stroke:var(--acc);stroke-width:8}
+#rays{transform-origin:385px 330px;animation:spin 40s linear infinite}
+#enterTxt{animation:blink 1.6s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes blink{50%{opacity:.35}}
+#booth.go{transition:transform .45s ease-in,opacity .45s ease-in;transform-origin:66% 45%;transform:scale(2.4);opacity:0}
+.homehint{margin:0;text-align:center;font-weight:700;color:var(--aquad)}
+</style>
+<style>
+.front{position:fixed;inset:0;z-index:40;display:grid;grid-template-rows:auto auto minmax(0,1fr);background:linear-gradient(90deg,#9fd9db,#d6f0f1 35%,#85ced1 70%,#c6e9ea);font-family:"Roboto Slab",Georgia,serif}
+.fsign{margin:clamp(10px,2vw,22px) clamp(12px,4vw,48px) 0;background:#fdfcf8;border:5px solid var(--ink);border-bottom:0;border-radius:10px 10px 0 0;padding:clamp(10px,2vw,20px) 16px;display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,22px);position:relative}
+.fsign h1{margin:0;font:800 clamp(30px,6.4vw,84px)/1 "Roboto Slab",Georgia,serif;color:var(--acc);letter-spacing:.01em;text-align:center}
+.fsign .st{color:var(--acc);font-size:clamp(20px,3.4vw,44px)}
+.fsign .lang{position:absolute;top:10px;right:12px}
+.fband{height:clamp(16px,3vw,36px);background:var(--ink);margin:0 clamp(12px,4vw,48px)}
+.fbody{margin:0 clamp(12px,4vw,48px);display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr);min-height:0;border:5px solid var(--ink);border-top:0}
+.fleft{background:linear-gradient(90deg,#e9f6f6,#fff 40%,#cfeced);display:flex;justify-content:center;align-items:flex-start;padding:clamp(16px,4vh,48px) clamp(12px,2vw,28px);border-right:5px solid var(--ink)}
+.fblank{width:min(100%,260px);aspect-ratio:4/7;max-height:70%;background:#fff;border:6px solid var(--ink);border-radius:4px;box-shadow:inset 0 0 0 6px #eef8f8}
+.door{position:relative;overflow:hidden;background:var(--ink);display:grid;place-content:center;justify-items:center;gap:clamp(12px,3vh,28px);cursor:pointer;color:#fff;font:inherit;border:0;padding:24px}
+.door::before{content:"";position:absolute;left:50%;top:42%;width:300vmax;height:300vmax;margin:-150vmax 0 0 -150vmax;background:repeating-conic-gradient(#0f3438 0 7.5deg,#195058 7.5deg 15deg);animation:spin 50s linear infinite}
+.door>*{position:relative}
+.dcam{width:min(72%,420px);height:auto}
+.door b{font:800 clamp(20px,3vw,34px)/1 "Roboto Slab",Georgia,serif;color:var(--sun);letter-spacing:.06em;animation:blink 1.6s ease-in-out infinite}
+.door small{font:700 14px/1.3 "Chiron GoRound TC",sans-serif;color:#b9e6e8}
+.door:hover,.door:focus-visible{box-shadow:inset 0 0 0 6px var(--acc);outline:none}
+.front.go .door{transition:transform .45s ease-in,opacity .45s ease-in;transform:scale(1.6);opacity:0}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes blink{50%{opacity:.4}}
+@media(max-width:600px){.fsign .st{display:none}.fbody{grid-template-columns:minmax(0,1fr)}.fleft{display:none}.fsign .lang{position:static}.fsign{flex-wrap:wrap}}
+</style>
+<section id="sFront" class="screen front hide" aria-label="My Photobooth">
+  <div class="fsign"><span class="st">★</span><h1>MY PHOTOBOOTH</h1><span class="st">★</span>
+    <div class="lang" role="group" aria-label="Language 語言"><button data-lang="en">EN</button><button data-lang="zh">繁中</button></div></div>
+  <div class="fband"></div>
+  <div class="fbody">
+    <div class="fleft"><div class="fblank"></div></div>
+    <button class="door" id="door"><svg class="dcam" viewBox="240 255 290 175" aria-hidden="true"><g fill="none" stroke="#f4fbfb" stroke-width="7" stroke-linejoin="round">
+<rect x="270" y="296" width="92" height="118" rx="4" transform="rotate(-16 316 355)" fill="#0f3438"/><rect x="408" y="296" width="92" height="118" rx="4" transform="rotate(16 454 355)" fill="#0f3438"/>
+<path d="M318 285h40l10-16h36l10 16h42a10 10 0 0 1 10 10v84a10 10 0 0 1-10 10H318a10 10 0 0 1-10-10v-84a10 10 0 0 1 10-10z" fill="#0f3438"/>
+<circle cx="385" cy="334" r="38"/><circle cx="385" cy="334" r="22" fill="#f4fbfb" stroke="none"/><path d="M371 342a20 20 0 0 1 22-26" stroke="#0f3438" stroke-width="5"/><rect x="326" y="294" width="20" height="10" rx="2" fill="#f4fbfb" stroke="none"/></g></svg><b><span data-en="TAP TO ENTER" data-zh="撳入去影相">TAP TO ENTER</span></b><small><span data-en="Step inside the booth to start" data-zh="入去相機房開始影相">Step inside the booth to start</span></small></button>
+  </div>
+</section>
+<section id="sHome" class="screen hide">
+  <svg id="booth" viewBox="0 0 580 940" role="img" aria-label="My Photobooth">
+  <defs>
+    <linearGradient id="metal" x1="0" x2="1"><stop offset="0" stop-color="#d9dcdf"/><stop offset=".35" stop-color="#f4f5f6"/><stop offset=".7" stop-color="#c9cdd1"/><stop offset="1" stop-color="#eef0f2"/></linearGradient>
+    <linearGradient id="metalD" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e6e8ea"/><stop offset="1" stop-color="#b9bec3"/></linearGradient>
+    <clipPath id="doorClip"><rect x="240" y="140" width="290" height="765"/></clipPath>
+  </defs>
+  <rect x="62" y="895" width="26" height="34" rx="6" fill="#2b2b2b"/><rect x="492" y="895" width="26" height="34" rx="6" fill="#2b2b2b"/>
+  <rect x="30" y="110" width="520" height="795" rx="6" fill="url(#metal)" stroke="#8d9297" stroke-width="3"/>
+  <rect x="530" y="140" width="20" height="765" fill="url(#metalD)"/>
+  <rect x="30" y="92" width="520" height="52" fill="#1d1d1d"/>
+  <rect x="40" y="14" width="500" height="86" rx="5" fill="#fbfbf8" stroke="#1d1d1d" stroke-width="5"/>
+  <polygon fill="#c62f2f" points="78.0,44.0 81.4,52.3 90.4,53.0 83.6,58.8 85.6,67.5 78.0,62.9 70.4,67.5 72.4,58.8 65.6,53.0 74.6,52.3"/><polygon fill="#c62f2f" points="502.0,44.0 505.4,52.3 514.4,53.0 507.6,58.8 509.6,67.5 502.0,62.9 494.4,67.5 496.4,58.8 489.6,53.0 498.6,52.3"/>
+  <text x="290" y="73" text-anchor="middle" font-family="Roboto Slab,Rockwell,Georgia,serif" font-weight="800" font-size="42" fill="#c62f2f" textLength="380" lengthAdjust="spacingAndGlyphs">MY PHOTOBOOTH</text>
+  <g font-family="Roboto Slab,Rockwell,Georgia,serif" font-weight="800" fill="#2b2b2b">
+    <rect x="50" y="152" width="142" height="40" fill="#ecebe2" stroke="#2b2b2b" stroke-width="3" transform="rotate(-1 120 172)"/><text x="121" y="181" text-anchor="middle" font-size="22">ID PHOTO</text>
+    <rect x="50" y="198" width="156" height="40" fill="#ecebe2" stroke="#2b2b2b" stroke-width="3"/><text x="128" y="227" text-anchor="middle" font-size="22">ART PHOTO</text>
+    <rect x="50" y="244" width="164" height="48" fill="#ecebe2" stroke="#2b2b2b" stroke-width="3" transform="rotate(1 132 268)"/><text x="60" y="264" font-size="15">PHOSTICKER</text><text x="206" y="285" text-anchor="end" font-size="15">BOOTH</text>
+  </g>
+  <rect x="72" y="302" width="124" height="214" fill="#f6f6f4" stroke="#2b2b2b" stroke-width="6"/>
+  <path d="M58 520H210V585a12 12 0 0 0 0 24V700H58V609a12 12 0 0 0 0-24Z" fill="#f1efe7"/>
+  <rect x="58" y="520" width="152" height="65" fill="#85ced1"/><polygon fill="#ffffff" points="103.0,542.0 105.9,549.0 113.5,549.6 107.7,554.5 109.5,561.9 103.0,558.0 96.5,561.9 98.3,554.5 92.5,549.6 100.1,549.0"/><polygon fill="#ffffff" points="133.0,542.0 135.9,549.0 143.5,549.6 137.7,554.5 139.5,561.9 133.0,558.0 126.5,561.9 128.3,554.5 122.5,549.6 130.1,549.0"/><polygon fill="#ffffff" points="163.0,542.0 165.9,549.0 173.5,549.6 167.7,554.5 169.5,561.9 163.0,558.0 156.5,561.9 158.3,554.5 152.5,549.6 160.1,549.0"/>
+  <text x="134" y="640" text-anchor="middle" font-family="Roboto Slab,Rockwell,Georgia,serif" font-weight="800" font-size="17" fill="#2b2b2b" textLength="138" lengthAdjust="spacingAndGlyphs">MY PHOTOBOOTH</text>
+  <text x="134" y="668" text-anchor="middle" font-size="18" fill="#2b2b2b" letter-spacing="2">··············</text>
+  <path d="M40 760h180v130H40z" fill="#fff" opacity=".18"/>
+  <g id="enter" role="button" tabindex="0" aria-label="Enter the booth">
+    <rect x="240" y="140" width="290" height="765" fill="#141414"/>
+    <g clip-path="url(#doorClip)"><g id="rays" fill="#2c2c2c"><path d="M385 330L1285 330L1277 447Z"/><path d="M385 330L1254 563L1216 674Z"/><path d="M385 330L1164 780L1099 878Z"/><path d="M385 330L1021 966L933 1044Z"/><path d="M385 330L835 1109L729 1161Z"/><path d="M385 330L618 1199L502 1222Z"/><path d="M385 330L385 1230L268 1222Z"/><path d="M385 330L152 1199L41 1161Z"/><path d="M385 330L-65 1109L-163 1044Z"/><path d="M385 330L-251 966L-329 878Z"/><path d="M385 330L-394 780L-446 674Z"/><path d="M385 330L-484 563L-507 447Z"/><path d="M385 330L-515 330L-507 213Z"/><path d="M385 330L-484 97L-446 -14Z"/><path d="M385 330L-394 -120L-329 -218Z"/><path d="M385 330L-251 -306L-163 -384Z"/><path d="M385 330L-65 -449L41 -501Z"/><path d="M385 330L152 -539L268 -562Z"/><path d="M385 330L385 -570L502 -562Z"/><path d="M385 330L618 -539L729 -501Z"/><path d="M385 330L835 -449L933 -384Z"/><path d="M385 330L1021 -306L1099 -218Z"/><path d="M385 330L1164 -120L1216 -14Z"/><path d="M385 330L1254 97L1277 213Z"/></g></g>
+    <g fill="none" stroke="#f2f2f2" stroke-width="7" stroke-linejoin="round">
+      <rect x="270" y="296" width="92" height="118" rx="4" transform="rotate(-16 316 355)" fill="#141414"/>
+      <rect x="408" y="296" width="92" height="118" rx="4" transform="rotate(16 454 355)" fill="#141414"/>
+      <path d="M318 285h40l10-16h36l10 16h42a10 10 0 0 1 10 10v84a10 10 0 0 1-10 10H318a10 10 0 0 1-10-10v-84a10 10 0 0 1 10-10z" fill="#141414"/>
+      <circle cx="385" cy="334" r="38"/><circle cx="385" cy="334" r="22" fill="#f2f2f2" stroke="none"/><path d="M371 342a20 20 0 0 1 22-26" stroke="#141414" stroke-width="5"/>
+      <rect x="326" y="294" width="20" height="10" rx="2" fill="#f2f2f2" stroke="none"/>
+    </g>
+    <polygon fill="#e8e8e8" points="305.0,454.0 308.7,462.9 318.3,463.7 311.0,469.9 313.2,479.3 305.0,474.3 296.8,479.3 299.0,469.9 291.7,463.7 301.3,462.9"/><polygon fill="#e8e8e8" points="345.0,454.0 348.7,462.9 358.3,463.7 351.0,469.9 353.2,479.3 345.0,474.3 336.8,479.3 339.0,469.9 331.7,463.7 341.3,462.9"/><polygon fill="#e8e8e8" points="385.0,454.0 388.7,462.9 398.3,463.7 391.0,469.9 393.2,479.3 385.0,474.3 376.8,479.3 379.0,469.9 371.7,463.7 381.3,462.9"/><polygon fill="#e8e8e8" points="425.0,454.0 428.7,462.9 438.3,463.7 431.0,469.9 433.2,479.3 425.0,474.3 416.8,479.3 419.0,469.9 411.7,463.7 421.3,462.9"/><polygon fill="#e8e8e8" points="465.0,454.0 468.7,462.9 478.3,463.7 471.0,469.9 473.2,479.3 465.0,474.3 456.8,479.3 459.0,469.9 451.7,463.7 461.3,462.9"/>
+    <text id="enterTxt" x="385" y="528" text-anchor="middle" font-family="Roboto Slab,Rockwell,Georgia,serif" font-weight="800" font-size="22" fill="#ffffff" data-en="TAP TO ENTER" data-zh="撳入去影相">TAP TO ENTER</text>
+    <polygon points="252,566 334,560 344,584 260,590" fill="#e9e9ea" stroke="#555" stroke-width="2"/><circle cx="298" cy="575" r="4" fill="#ff6f61"/>
+    <path d="M248 590h104v315H248z" fill="#262626" stroke="#3a3a3a" stroke-width="2"/><path d="M352 590l16 14v301h-16z" fill="#1b1b1b"/>
+    <rect x="255" y="640" width="6" height="26" rx="2" fill="#444"/><rect x="342" y="640" width="6" height="26" rx="2" fill="#444"/>
+    <rect x="240" y="140" width="290" height="765" fill="none" stroke="#000" stroke-width="4"/>
+  </g>
+</svg>
+  <p class="homehint"><span data-en="Step inside the booth to start" data-zh="入去相機房開始影相">Step inside the booth to start</span></p>
+</section>
+<section id="sFrame" class="screen hide">
+<style>
+#wm,#wm3{margin:-20px -16px -48px;min-height:calc(100dvh - 58px);background:linear-gradient(90deg,#9fd9db,#d6f0f1 35%,#85ced1 70%,#c6e9ea);padding:clamp(10px,2vw,22px) clamp(12px,4vw,48px) 28px}
+.msign{background:#fdfcf8;border:5px solid var(--ink);border-radius:10px 10px 0 0;border-bottom:0;padding:clamp(10px,1.6vw,18px) 12px;display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,40px)}
+.msign b{font:800 clamp(34px,6vw,76px)/1 "Roboto Slab",Georgia,serif;color:var(--ink);letter-spacing:.04em}
+.lens{width:clamp(70px,10vw,124px);height:auto;flex:none}
+.mband{height:clamp(14px,2.4vw,28px);background:var(--ink)}
+.mbody{border:5px solid var(--ink);border-top:0;background:linear-gradient(90deg,#e9f6f6,#fff 40%,#d7eff0);padding:clamp(16px,3vw,36px) clamp(12px,3vw,36px) clamp(20px,3vw,40px);display:grid;gap:clamp(18px,3vw,30px);justify-items:center}
+.mface{display:grid;grid-template-columns:clamp(34px,6vw,70px) minmax(0,1fr) clamp(34px,6vw,70px);gap:clamp(14px,3vw,40px);align-items:center;width:min(100%,940px)}
+.light{height:100%;min-height:200px;border-radius:999px;background:linear-gradient(90deg,#f4fdfd,#fff 50%,#e6f7f7);border:3px solid #cfe9ea;box-shadow:0 0 18px 6px rgba(255,255,255,.95),0 0 40px 14px rgba(133,206,209,.45);animation:glow 2.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 10px 3px rgba(255,255,255,.8),0 0 24px 6px rgba(133,206,209,.3)}}
+.screenb{background:#111;border-radius:10px;padding:clamp(8px,1.4vw,14px);box-shadow:0 10px 24px rgba(15,52,56,.3)}
+.screen-in{background:linear-gradient(160deg,#f6fbfb,#e2f3f4);border-radius:4px;padding:clamp(16px,2.6vw,30px) clamp(16px,3vw,34px);font-family:"Chiron GoRound TC",system-ui,sans-serif}
+.screen-in h2{margin:0 0 12px;font-size:clamp(20px,2.6vw,28px);text-align:center}
+.screen-in ol{margin:0;padding-left:1.4em;display:grid;gap:8px;font-size:clamp(14px,1.6vw,17px)}
+.screen-in li::marker{color:var(--acc);font-weight:800}
+.screen-in p{margin:12px 0 0;font-size:14px;color:var(--muted);text-align:center}
+.mrow{display:grid;gap:10px;justify-items:center;width:min(100%,760px)}
+.mrow h3{margin:0;font-size:18px}
+.mcs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,16px);width:100%}
+.mc,.mo{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:14px 8px;display:grid;justify-items:center;gap:8px;box-shadow:0 4px 0 var(--ink);transition:transform .12s}
+.mc:hover,.mo:hover{transform:translateY(-2px)}
+.mc[aria-pressed=true],.mo[aria-pressed=true]{background:var(--sun)}
+.mc b,.mo b{font-size:clamp(14px,1.8vw,18px);color:var(--aquad)}
+.mc .mini{width:clamp(48px,7vw,70px);height:clamp(48px,7vw,70px)}
+.mos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2vw,16px);width:min(100%,420px)}
+.mo .oshape{border-width:3px}
+.mbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,520px)}
+.mbtns .btn{min-height:56px;font-size:17px}
+#mMsg{margin:0;color:#c0264f;font-weight:700;text-align:center}
+@media(max-width:560px){.mcs{grid-template-columns:repeat(2,minmax(0,1fr))}.light{min-height:160px}}
+html.app #wm,html.app #wm3{display:none!important}
+.pv3{background:repeating-conic-gradient(#e3f4f5 0 25%,#f3fbfb 0 50%) 0 0/24px 24px;border:3px solid var(--ink);border-radius:14px;padding:clamp(10px,1.6vw,18px);display:flex;justify-content:center;width:min(100%,760px)}
+.pv3 canvas{max-width:100%;max-height:min(30vh,420px);width:auto;height:auto;box-shadow:0 12px 26px rgba(15,52,56,.28)}
+#lays3{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#lays3 .lay{padding:8px 12px}
+#lays3 .note{margin:0;font-weight:700;color:var(--aquad)}
+.mbtns3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(100%,760px);align-items:start}
+.mbtns3>div{display:grid;gap:6px}
+.mbtns3 .btn{min-height:56px;font-size:16px;width:100%}
+.mbtns3 small{font-size:13px;line-height:1.35;color:var(--muted);text-align:center}
+#wm3 .mbody{gap:clamp(12px,1.8vw,20px);padding-top:clamp(12px,2vw,24px)}
+#wm3 .lens{width:clamp(60px,8vw,100px)}#wm3 .msign b{font-size:clamp(30px,5vw,64px)}
+.tray{width:min(100%,760px);background:#fff;border:3px solid var(--ink);border-radius:16px;padding:14px;display:grid;gap:12px}
+.trayhd{display:flex;justify-content:space-between;align-items:center;gap:10px}.trayhd b{font-size:15px}
+.trayimgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+.trayimgs div{position:relative}.trayimgs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:2px solid var(--ink);display:block}
+.trayimgs button{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:16px;line-height:1;border:2px solid #fff}
+.trayimgs i{position:absolute;left:6px;bottom:6px;background:rgba(15,52,56,.8);color:#fff;font:700 12px/1 sans-serif;padding:3px 6px;border-radius:6px;font-style:normal}
+#m3Msg{margin:0;color:#c0264f;font-weight:700;text-align:center}
+@media(max-width:600px){.mbtns3{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div id="wm" class="hide">
+  <div class="msign"><b>LOOK</b><svg class="lens" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="ring" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1 -90 0"/><radialGradient id="glass" cx=".38" cy=".35"><stop offset="0" stop-color="#3a6f75"/><stop offset=".6" stop-color="#0b2427"/><stop offset="1" stop-color="#050f10"/></radialGradient></defs>
+<circle cx="60" cy="60" r="58" fill="#0f3438"/><circle cx="60" cy="60" r="56" fill="none" stroke="#85ced1" stroke-width="3"/>
+<text font-family="Roboto Slab,Georgia,serif" font-weight="800" font-size="12.5" fill="#85ced1" letter-spacing="2.2"><textPath href="#ring" startOffset="0">MY PHOTOBOOTH · MY PHOTOBOOTH ·</textPath></text>
+<circle cx="60" cy="60" r="31" fill="#1d1d1d" stroke="#85ced1" stroke-width="3"/><circle cx="60" cy="60" r="24" fill="url(#glass)"/><circle cx="52" cy="51" r="6" fill="#fff" opacity=".55"/><circle cx="68" cy="68" r="2.5" fill="#fff" opacity=".35"/></svg><b>HERE</b></div>
+  <div class="mband"></div>
+  <div class="mbody">
+    <div class="mface"><div class="light"></div>
+      <div class="screenb"><div class="screen-in">
+        <h2><span data-en="How to take your selfies" data-zh="點樣影自拍">How to take your selfies</span></h2>
+        <ol><li><span data-en="Choose how many photos, and portrait or landscape, below." data-zh="喺下面揀相片數量，同埋直定橫。">Choose how many photos, and portrait or landscape, below.</span></li>
+        <li><span data-en="Tap Preview, then Start. You get 5 seconds to pose, then 10 seconds between shots." data-zh="撳「預覽」，再撳「開始」。有 5 秒擺甫士，之後每張相隔 10 秒。">Tap Preview, then Start. You get 5 seconds to pose, then 10 seconds between shots.</span></li>
+        <li><span data-en="Pick your favourite shots and decorate them." data-zh="揀最靚嘅相，再慢慢裝飾。">Pick your favourite shots and decorate them.</span></li>
+        <li><span data-en="Save your 4×6 photo and print it." data-zh="儲存 4×6 相，拎去印。">Save your 4×6 photo and print it.</span></li></ol>
+        <p><span data-en="Have your own frame design? Tap Upload photo frame." data-zh="有自己設計嘅相框？撳「上載相框」。">Have your own frame design? Tap Upload photo frame.</span></p>
+      </div></div>
+      <div class="light"></div></div>
+    <div class="mrow"><h3><span data-en="Number of photos" data-zh="相片數量">Number of photos</span></h3><div class="mcs" id="mcs"><button class="mc" data-n="1"><div class="mini" style="grid-template:1fr/1fr"><i></i></div><b><span data-en="1 photo" data-zh="1 張相">1 photo</span></b></button><button class="mc" data-n="2"><div class="mini" style="grid-template:1fr 1fr/1fr"><i></i><i></i></div><b><span data-en="2 photos" data-zh="2 張相">2 photos</span></b></button><button class="mc" data-n="3"><div class="mini" style="grid-template:1fr 1fr 1fr/1fr"><i></i><i></i><i></i></div><b><span data-en="3 photos" data-zh="3 張相">3 photos</span></b></button><button class="mc" data-n="4"><div class="mini" style="grid-template:1fr 1fr/1fr 1fr"><i></i><i></i><i></i><i></i></div><b><span data-en="4 photos" data-zh="4 張相">4 photos</span></b></button></div></div>
+    <div class="mrow"><h3><span data-en="Portrait or landscape" data-zh="直定橫">Portrait or landscape</span></h3><div class="mos" id="mos">
+      <button class="mo" data-o="portrait"><div class="oshape" style="width:46px;height:68px"></div><b><span data-en="Portrait" data-zh="直身">Portrait</span></b></button>
+      <button class="mo" data-o="landscape"><div class="oshape" style="width:72px;height:48px;margin:10px 0"></div><b><span data-en="Landscape" data-zh="橫身">Landscape</span></b></button></div></div>
+    <div class="mbtns"><button class="btn main" id="mPreview"><span data-en="Preview" data-zh="預覽">Preview</span></button>
+      <label class="btn aq"><span data-en="Upload photo frame" data-zh="上載相框">Upload photo frame</span><input type="file" accept="image/png,image/webp" id="upFrame2" hidden></label></div>
+    <p id="mMsg" class="hide"></p>
+  </div>
+</div>
+<div id="wm3" class="hide">
+  <div class="msign"><b>LOOK</b><svg class="lens" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="ring3" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1 -90 0"/><radialGradient id="glass3" cx=".38" cy=".35"><stop offset="0" stop-color="#3a6f75"/><stop offset=".6" stop-color="#0b2427"/><stop offset="1" stop-color="#050f10"/></radialGradient></defs>
+<circle cx="60" cy="60" r="58" fill="#0f3438"/><circle cx="60" cy="60" r="56" fill="none" stroke="#85ced1" stroke-width="3"/>
+<text font-family="Roboto Slab,Georgia,serif" font-weight="800" font-size="12.5" fill="#85ced1" letter-spacing="2.2"><textPath href="#ring3" startOffset="0">MY PHOTOBOOTH · MY PHOTOBOOTH ·</textPath></text>
+<circle cx="60" cy="60" r="31" fill="#1d1d1d" stroke="#85ced1" stroke-width="3"/><circle cx="60" cy="60" r="24" fill="url(#glass3)"/><circle cx="52" cy="51" r="6" fill="#fff" opacity=".55"/><circle cx="68" cy="68" r="2.5" fill="#fff" opacity=".35"/></svg><b>HERE</b></div>
+  <div class="mband"></div>
+  <div class="mbody">
+    <div class="pv3"><canvas id="pv3"></canvas></div>
+    <div id="lays3"></div>
+    <div class="mbtns3">
+      <div><button class="btn main" id="m3Start"><span data-en="Start photo" data-zh="開始影相">Start photo</span></button></div>
+      <div><label class="btn aq"><span id="upLbl3"><span data-en="Upload photo" data-zh="上載相片">Upload photo</span></span><input type="file" accept="image/*" multiple id="upPh3" hidden></label></div>
+      <div><button class="btn" id="m3Tpl"><span data-en="Download template" data-zh="下載範本">Download template</span></button>
+        <small><span data-en="Draw your own frame on the grey area, keep the see-through windows empty, save as PNG, then upload it with Upload photo frame." data-zh="喺灰色位置畫自己嘅相框，透明相位留空，存做 PNG，再用「上載相框」上載。">Draw your own frame on the grey area, keep the see-through windows empty, save as PNG, then upload it with Upload photo frame.</span></small></div>
+    </div>
+    <div id="tray3" class="tray hide"><div class="trayhd"><b id="trayCount"></b><button class="link" id="trayClear"><span data-en="Clear all" data-zh="全部清除">Clear all</span></button></div>
+      <div class="trayimgs" id="trayImgs"></div>
+      <button class="btn main" id="trayGo" disabled><span data-en="Continue to choose →" data-zh="下一步：揀相 →">Continue to choose →</span></button></div>
+    <p id="m3Msg" class="hide"></p>
+    <button class="link" data-back="wm"><span data-en="← Change choices" data-zh="← 改返選擇">← Change choices</span></button>
+  </div>
+</div>
+  <div id="w1">
+    <div class="wizhead"><div><h2><span data-en="How many photos?" data-zh="幾多張相？">How many photos?</span></h2><p><span data-en="You take two extra, then keep your favourites." data-zh="會影多兩張，再揀最靚嗰啲。">You take two extra, then keep your favourites.</span></p></div><div class="dots" aria-label="Step 1 of 3"><i class="on"></i><i></i><i></i></div></div>
+    <div class="counts" id="counts"></div>
+    <p style="margin-top:20px"><label class="link"><span data-en="Or use your own frame (PNG with see-through windows)" data-zh="或者用自己嘅相框（有透明相位嘅 PNG）">Or use your own frame (PNG with see-through windows)</span><input type="file" accept="image/png,image/webp" id="upFrame" hidden></label></p>
+    <p class="note" style="margin-top:-6px"><span data-en="Need a template? Pick a layout below — you can download it on the preview step." data-zh="想要範本？揀好版面，喺預覽嗰步就可以下載。">Need a template? Pick a layout below — you can download it on the preview step.</span></p>
+    <p class="note hide" id="upErr" style="color:#c0264f"></p>
+  </div>
+  <div id="w2" class="hide">
+    <div class="wizhead"><div><h2><span data-en="Portrait or landscape?" data-zh="直定橫？">Portrait or landscape?</span></h2><p id="w2p"></p></div><div class="dots"><i class="on"></i><i class="on"></i><i></i></div></div>
+    <div class="oris">
+      <button class="ccard" data-o="portrait"><div class="oshape" style="width:96px;height:140px"></div><b><span data-en="Portrait" data-zh="直身">Portrait</span></b><span data-en="Tall, like a photo strip" data-zh="高身，好似相片條">Tall, like a photo strip</span></button>
+      <button class="ccard" data-o="landscape"><div class="oshape" style="width:150px;height:100px;margin:20px 0"></div><b><span data-en="Landscape" data-zh="橫身">Landscape</span></b><span data-en="Wide, like a postcard" data-zh="闊身，好似明信片">Wide, like a postcard</span></button>
+    </div>
+    <p><button class="link" data-back="w1"><span data-en="← Back" data-zh="← 返回">← Back</span></button></p>
+  </div>
+  <div id="w3" class="hide">
+    <div class="wizhead"><div><h2><span data-en="Preview" data-zh="預覽">Preview</span></h2><p><span data-en="Colours, patterns and round frames can be changed when you decorate." data-zh="之後裝飾時可以換顏色、圖案同圓框。">Colours, patterns and round frames can be changed when you decorate.</span></p></div><div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+    <div class="preview">
+      <div class="pvbig"><canvas id="pvBig"></canvas></div>
+      <div style="display:grid;gap:14px"><div class="lays" id="lays"></div>
+        <div class="tpl"><b><span data-en="Want your own design?" data-zh="想自己設計相框？">Want your own design?</span></b>
+          <p class="note"><span data-en="Download this layout as a 4×6 in template. Decorate the grey area in any drawing app (Procreate, Canva, Photoshop…), keep the see-through windows empty, save as PNG, then upload it on the first screen." data-zh="下載呢個版面做 4×6 吋範本。用任何繪圖 App（Procreate、Canva、Photoshop…）喺灰色位置設計，透明相位要留空，存做 PNG，再喺第一頁上載。">Download this layout as a 4×6 in template. Decorate the grey area in any drawing app (Procreate, Canva, Photoshop…), keep the see-through windows empty, save as PNG, then upload it on the first screen.</span></p>
+          <button class="btn aq" id="getTpl"><span data-en="↓ Download template" data-zh="↓ 下載範本">↓ Download template</span></button></div>
+        <button class="btn main" id="goShoot" style="min-height:56px;font-size:19px"><span data-en="Start shooting →" data-zh="開始拍照 →">Start shooting →</span></button>
+        <button class="link" data-back="w2"><span data-en="← Back" data-zh="← 返回">← Back</span></button></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.shoot{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+@media(max-width:860px){.shoot{grid-template-columns:minmax(0,1fr)}}
+.cam{position:relative;background:#0b2427;border-radius:24px;overflow:hidden;aspect-ratio:4/3;max-height:74vh;width:100%;border:3px solid var(--ink)}
+.cam video{width:100%;height:100%;object-fit:contain;display:block}.cam video.mir{transform:scaleX(-1)}
+.guide{position:absolute;border:3px dashed rgba(255,255,255,.9);border-radius:10px;box-shadow:0 0 0 9999px rgba(8,30,33,.42);pointer-events:none}
+.count{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;color:#fff;pointer-events:none;gap:8px}
+.count b{font:400 clamp(90px,17vw,200px)/1 "Mochiy Pop One",sans-serif;text-shadow:0 6px 0 var(--acc),0 0 30px rgba(0,0,0,.4)}
+.count b.go{animation:pop .9s ease-out}.count span{background:var(--ink);padding:4px 14px;border-radius:999px;font-weight:700}
+@keyframes pop{0%{transform:scale(1.7);opacity:0}25%{transform:scale(1);opacity:1}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.flash.go{animation:fl .55s ease-out}
+@keyframes fl{0%{opacity:1}100%{opacity:0}}
+.camerr{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;color:#fff;text-align:center;padding:24px}
+.side{background:#fff;border:2px solid var(--ink);border-radius:20px;padding:18px;display:grid;gap:14px}
+.side h2{margin:0;font-size:26px}.side p{margin:0}
+.btn.big{font-size:20px;min-height:56px;flex:1}
+.shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.shots img,.shots i{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:2px solid var(--ink);display:block}
+.shots i{border:2px dashed var(--line);display:grid;place-items:center;color:var(--muted);font-style:normal;font-size:13px}
+</style>
+<section id="sShoot" class="screen hide">
+  <div class="shoot">
+    <div class="cam" id="cam">
+      <video id="video" playsinline muted autoplay class="mir"></video>
+      <div class="guide" id="guide"></div>
+      <div class="count hide" id="count"><b id="countN"></b><span id="countL"></span></div>
+      <div class="flash" id="flash"></div>
+      <div class="camerr hide" id="camErr"><p id="camErrT" style="max-width:40ch;margin:0">Camera not available.</p></div>
+    </div>
+    <aside class="side">
+      <h2 id="shootT"></h2><p id="shootP"></p>
+      <div class="row"><button class="btn main big" id="startBtn"><span data-en="Start" data-zh="開始">Start</span></button><button class="btn hide" id="stopBtn"><span data-en="Stop" data-zh="停止">Stop</span></button></div>
+      <div class="row"><button class="opt" id="flipBtn"><span data-en="Switch camera" data-zh="轉鏡頭">Switch camera</span></button><button class="opt on" id="mirBtn"><span data-en="Mirror" data-zh="鏡像">Mirror</span></button><button class="opt on" id="sndBtn"><span data-en="Sound" data-zh="聲效">Sound</span></button></div>
+      <div class="shots" id="shotRow"></div>
+      <label class="link"><span data-en="or upload photos instead" data-zh="或者上載相片">or upload photos instead</span><input type="file" accept="image/*" multiple id="upShots" hidden></label>
+      <button class="link" id="backFrame"><span data-en="← Change frame" data-zh="← 換相框">← Change frame</span></button>
+    </aside>
+  </div>
+</section>
+
+<style>
+.choose{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:24px;align-items:start}
+@media(max-width:860px){.choose{grid-template-columns:minmax(0,1fr)}}
+.choose h2{font-size:clamp(28px,4vw,40px);margin:0 0 6px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin:16px 0}
+.pk{position:relative;border-radius:16px;overflow:hidden;border:4px solid transparent;background:#fff}
+.pk img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover}
+.pk.on{border-color:var(--acc)}.pk:not(.on) img{filter:saturate(.8)}
+.pk b{position:absolute;top:8px;left:8px;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:400 18px "Mochiy Pop One";border:2px solid #fff}
+.pv{position:sticky;top:90px;display:flex;justify-content:center;touch-action:none}
+.pk,.pv canvas{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.pk img{pointer-events:none}
+.pk.on img{opacity:.45;filter:saturate(.6)}
+.dragGhost{position:fixed;z-index:90;width:96px;height:72px;object-fit:cover;border-radius:10px;border:3px solid var(--acc);box-shadow:0 10px 24px rgba(0,0,0,.35);transform:translate(-50%,-60%) rotate(-4deg);pointer-events:none}
+@media(max-width:860px){.choose .pv{order:-1;position:static}.choose .pv canvas{max-height:36vh}}
+.pv canvas{max-width:100%;max-height:72vh;width:auto;height:auto;box-shadow:0 10px 30px rgba(15,52,56,.25)}
+</style>
+<style>
+html:not(.app) #sChoose{margin:-20px -16px -48px;min-height:calc(100dvh - 58px);background:linear-gradient(90deg,#9fd9db,#d6f0f1 35%,#85ced1 70%,#c6e9ea);padding:clamp(10px,2vw,22px) clamp(12px,4vw,48px) 28px}
+html:not(.app) #sChoose .choose{border:5px solid var(--ink);border-top:0;background:linear-gradient(90deg,#e9f6f6,#fff 40%,#d7eff0);padding:clamp(16px,2.6vw,32px)}
+html:not(.app) #sChoose .msign b{font-size:clamp(30px,5vw,64px)}html:not(.app) #sChoose .lens{width:clamp(60px,8vw,100px)}
+html:not(.app) #sChoose .pv{top:16px}
+@media(min-width:861px){html:not(.app) #sChoose .choose{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}html:not(.app) #sChoose .pv canvas{max-height:62vh}}
+html:not(.app) #sChoose .pick{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}html:not(.app) #sChoose .pv canvas{max-height:60vh}
+html.app .chsign{display:none}
+</style>
+<section id="sChoose" class="screen hide">
+  <div class="chsign"><div class="msign"><b>CHOOSE</b><svg class="lens" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="ring4" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1 -90 0"/><radialGradient id="glass4" cx=".38" cy=".35"><stop offset="0" stop-color="#3a6f75"/><stop offset=".6" stop-color="#0b2427"/><stop offset="1" stop-color="#050f10"/></radialGradient></defs>
+<circle cx="60" cy="60" r="58" fill="#0f3438"/><circle cx="60" cy="60" r="56" fill="none" stroke="#85ced1" stroke-width="3"/>
+<text font-family="Roboto Slab,Georgia,serif" font-weight="800" font-size="12.5" fill="#85ced1" letter-spacing="2.2"><textPath href="#ring4" startOffset="0">MY PHOTOBOOTH · MY PHOTOBOOTH ·</textPath></text>
+<circle cx="60" cy="60" r="31" fill="#1d1d1d" stroke="#85ced1" stroke-width="3"/><circle cx="60" cy="60" r="24" fill="url(#glass4)"/><circle cx="52" cy="51" r="6" fill="#fff" opacity=".55"/><circle cx="68" cy="68" r="2.5" fill="#fff" opacity=".35"/></svg><b>HERE</b></div><div class="mband"></div></div>
+  <div class="choose">
+    <div><h2 id="chooseT"></h2><p class="note" id="chooseP"><span data-en="Drag photos onto any spot in the frame (on a phone, press and hold first). Drag inside the frame to swap. A quick tap drops a photo into the next empty spot." data-zh="將相拖去相框任何一格（手機要先撳住）。喺相框入面拖可以對調位置。輕撳一下就放入下一個空位。">Drag photos onto any spot in the frame (on a phone, press and hold first). Drag inside the frame to swap. A quick tap drops a photo into the next empty spot.</span></p>
+      <div class="pick" id="pickGrid"></div>
+      <div class="row fixbar"><button class="btn" id="retake"><span data-en="Retake" data-zh="重新影">Retake</span></button><button class="btn" id="resetPk"><span data-en="Reset" data-zh="重設">Reset</span></button><button class="btn main" id="toEdit" disabled><span data-en="Decorate →" data-zh="去裝飾 →">Decorate →</span></button></div></div>
+    <div class="pv"><canvas id="pickPv"></canvas></div>
+  </div>
+</section>
+
+<style>
+.edit{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:20px;align-items:start}
+@media(max-width:980px){.edit{grid-template-columns:minmax(0,1fr)}}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}.sp{flex:1}
+.compare{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:600px){.compare{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px}}
+.compare figure{margin:0;display:grid;gap:6px}
+.compare figcaption{font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px}
+.compare figcaption i{width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.compare figure+figure figcaption i{background:var(--acc)}
+.stage{display:flex;justify-content:center;align-items:center;background:repeating-conic-gradient(#d9eff0 0 25%,#eaf7f7 0 50%) 0 0/26px 26px;border-radius:20px;padding:12px;border:2px solid var(--ink);min-height:200px}
+.stage.ghost{background:#fff;border-style:dashed;border-color:var(--line)}
+.stage canvas{box-shadow:0 10px 28px rgba(15,52,56,.25);display:block}
+#stage{touch-action:none}
+.selbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.panel{background:#fff;border:2px solid var(--ink);border-radius:20px;overflow:hidden}
+.tabs{display:flex;overflow-x:auto;border-bottom:2px solid var(--ink);background:var(--aqua)}
+.tabs button{flex:1 0 auto;padding:8px 10px;min-height:52px;font-weight:700;font-size:15px;line-height:1.1}
+.tabs button small{font-weight:400;font-size:12px}.tabs button[aria-selected=true]{background:#fff}
+.tabs button svg{width:20px;height:20px;display:block;margin:0 auto 3px}
+.cmp{font-size:12px;font-weight:700;color:var(--aquad);text-decoration:underline;margin-left:8px}
+.pane{padding:16px;display:grid;gap:14px;align-content:start}
+@media(min-width:981px){.pane{max-height:calc(100vh - 190px);overflow:auto}}
+.pane h3{font-size:15px;margin:6px 0 -6px}
+.pane hr{border:0;border-top:2px dashed var(--line);margin:4px 0;width:100%}
+.fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fbtn{display:grid;gap:3px;font-size:12px;text-align:center;padding:3px;border-radius:12px;border:3px solid transparent;line-height:1.2}
+.fbtn.on{border-color:var(--acc)}.fbtn canvas{width:100%;aspect-ratio:1;border-radius:8px;display:block}
+.sgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.sgrid button{border-radius:12px;padding:4px;background:#f1fafa;border:2px solid transparent}
+.sgrid button:hover{border-color:var(--acc)}.sgrid img{width:100%;display:block}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:38px;height:38px;border-radius:50%;border:2px solid var(--ink)}
+.sw button.on{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--acc)}
+.sl label{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+input[type=range]{width:100%;accent-color:var(--aquad);height:30px;margin:0}
+.fld{width:100%;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;font-size:16px;background:#fff}
+.chk{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;min-height:32px}
+.chk input{width:20px;height:20px;accent-color:var(--aquad)}
+.mk{display:grid;gap:8px;background:#f3fbfb;border-radius:14px;padding:12px}
+</style>
+<style>
+html:not(.app) #sEdit{margin:-20px -16px -48px;min-height:calc(100dvh - 58px);background:linear-gradient(90deg,#9fd9db,#d6f0f1 35%,#85ced1 70%,#c6e9ea);padding:clamp(10px,2vw,22px) clamp(12px,4vw,48px) 28px}
+html:not(.app) #sEdit .edit{border:5px solid var(--ink);border-top:0;background:linear-gradient(90deg,#e9f6f6,#fff 40%,#d7eff0);padding:clamp(14px,2.2vw,28px)}
+html:not(.app) #sEdit .msign{padding-block:clamp(8px,1.2vw,14px)}html:not(.app) #sEdit .msign b{font-size:clamp(28px,4.4vw,56px)}html:not(.app) #sEdit .lens{width:clamp(54px,7vw,88px)}
+html.app .edsign{display:none}
+html:not(.app) #sEdit .compare{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+</style>
+<style>
+html:not(.app) #sAlbum{margin:-20px -16px -48px;min-height:calc(100dvh - 58px);background:linear-gradient(90deg,#9fd9db,#d6f0f1 35%,#85ced1 70%,#c6e9ea);padding:clamp(10px,2vw,22px) clamp(12px,4vw,48px) 28px}
+#sAlbum .abody{border:5px solid var(--ink);border-top:0;background:linear-gradient(90deg,#e9f6f6,#fff 40%,#d7eff0);padding:clamp(16px,2.6vw,32px);display:grid;gap:22px}
+#sAlbum .msign b{font-size:clamp(30px,5vw,64px)}#sAlbum .lens{width:clamp(60px,8vw,100px)}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+.acard{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px;display:grid;gap:8px;box-shadow:0 4px 0 var(--ink)}
+.acard .ph{background:repeating-conic-gradient(#e3f4f5 0 25%,#f3fbfb 0 50%) 0 0/18px 18px;border-radius:10px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;padding:8px}
+.acard img{max-width:100%;max-height:100%;box-shadow:0 4px 10px rgba(15,52,56,.25)}
+.acard time{font-size:13px;color:var(--muted);text-align:center}
+.acard .row{justify-content:center;gap:6px}.acard .opt{min-height:38px;padding:6px 12px;font-size:13px}
+.acard .del{border-color:#c0264f;color:#c0264f}
+.aempty{text-align:center;display:grid;gap:12px;justify-items:center;padding:20px}
+.anote{margin:0;font-size:13px;color:var(--muted)}
+.pguide{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:clamp(14px,2vw,22px)}
+.pguide summary{cursor:pointer;font:400 20px "Mochiy Pop One","Chiron GoRound TC",sans-serif;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.pguide summary::after{content:"+";font-size:26px}.pguide[open] summary::after{content:"–"}
+.pguide h4{margin:16px 0 6px;font-size:16px;color:var(--aquad)}.pguide ol{margin:0;padding-left:1.3em;display:grid;gap:6px;font-size:15px}
+.pguide p{margin:12px 0 0;font-size:14px}
+.abadge{background:var(--acc);color:#fff;border-radius:999px;font-size:11px;min-width:20px;height:20px;display:inline-grid;place-items:center;padding:0 5px;margin-left:2px}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;background:var(--ink);color:#fff;border-radius:999px;padding:10px 10px 10px 18px;display:flex;gap:12px;align-items:center;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:calc(100% - 24px)}
+.toast button{background:var(--sun);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:700;min-height:38px}
+html.app #albumNav{display:none}
+</style>
+<section id="sAlbum" class="screen hide">
+  <div class="msign"><b>MY</b><svg class="lens" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="ring6" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1 -90 0"/><radialGradient id="glass6" cx=".38" cy=".35"><stop offset="0" stop-color="#3a6f75"/><stop offset=".6" stop-color="#0b2427"/><stop offset="1" stop-color="#050f10"/></radialGradient></defs>
+<circle cx="60" cy="60" r="58" fill="#0f3438"/><circle cx="60" cy="60" r="56" fill="none" stroke="#85ced1" stroke-width="3"/>
+<text font-family="Roboto Slab,Georgia,serif" font-weight="800" font-size="12.5" fill="#85ced1" letter-spacing="2.2"><textPath href="#ring6" startOffset="0">MY PHOTOBOOTH · MY PHOTOBOOTH ·</textPath></text>
+<circle cx="60" cy="60" r="31" fill="#1d1d1d" stroke="#85ced1" stroke-width="3"/><circle cx="60" cy="60" r="24" fill="url(#glass6)"/><circle cx="52" cy="51" r="6" fill="#fff" opacity=".55"/><circle cx="68" cy="68" r="2.5" fill="#fff" opacity=".35"/></svg><b>ALBUM</b></div><div class="mband"></div>
+  <div class="abody">
+    <p class="anote"><span data-en="Your album is kept in this browser on this device. Export any photo you want to keep for good." data-zh="相簿只會儲喺呢部機嘅瀏覽器入面。想永久保存就要匯出。">Your album is kept in this browser on this device. Export any photo you want to keep for good.</span></p>
+    <div class="agrid" id="agrid"></div>
+    <div class="aempty hide" id="aempty"><b><span data-en="No photos yet" data-zh="仲未有相">No photos yet</span></b><span class="note"><span data-en="Finish decorating and tap Save — your photo will appear here." data-zh="裝飾完撳「儲存」，相就會喺度出現。">Finish decorating and tap Save — your photo will appear here.</span></span><button class="btn main" id="aGo"><span data-en="Go to the booth" data-zh="去影相">Go to the booth</span></button></div>
+    <details class="pguide" open><summary><span data-en="How to print in the UK" data-zh="喺英國點樣沖印">How to print in the UK</span></summary>
+      <h4><span data-en="In a shop, same day" data-zh="喺舖頭即日攞">In a shop, same day</span></h4><ol><li><span data-en="Tap <b>Export</b> to save the photo to your phone." data-zh="撳<b>匯出</b>，將相存落手機。">Tap <b>Export</b> to save the photo to your phone.</span></li><li><span data-en="Use a Boots photo kiosk, or the Boots Photo app or website with same-day store collection." data-zh="用 Boots 嘅影相機，或者 Boots Photo App／網站，揀即日門市取。">Use a Boots photo kiosk, or the Boots Photo app or website with same-day store collection.</span></li><li><span data-en="Or order from Max Spielmann online and collect from one of their shops (some are inside Asda), usually within the hour." data-zh="或者喺 Max Spielmann 網上落單，去佢哋分店取（有啲喺 Asda 入面），通常一個鐘內有得攞。">Or order from Max Spielmann online and collect from one of their shops (some are inside Asda), usually within the hour.</span></li><li><span data-en="Choose the <b>6×4″ (10×15 cm)</b> size — that's the UK name for a 4×6 print — and check nothing is cropped." data-zh="揀 <b>6×4 吋（10×15 cm）</b>— 即係英國叫法嘅 4×6 相 — 再睇清楚冇被裁走。">Choose the <b>6×4″ (10×15 cm)</b> size — that's the UK name for a 4×6 print — and check nothing is cropped.</span></li></ol>
+      <h4><span data-en="Delivered to your door" data-zh="寄到屋企">Delivered to your door</span></h4><ol><li><span data-en="Tap <b>Export</b> to save the photo to your phone." data-zh="撳<b>匯出</b>，將相存落手機。">Tap <b>Export</b> to save the photo to your phone.</span></li><li><span data-en="Upload the exported photo to an online printer such as Boots Photo, Snapfish or Freeprints, choose 6×4″, and turn off any automatic cropping or enhancing." data-zh="將匯出咗嘅相上載去網上沖印，例如 Boots Photo、Snapfish 或 Freeprints，揀 6×4 吋，並關掉自動裁剪或者自動美化。">Upload the exported photo to an online printer such as Boots Photo, Snapfish or Freeprints, choose 6×4″, and turn off any automatic cropping or enhancing.</span></li></ol>
+      <h4><span data-en="At home" data-zh="喺屋企自己印">At home</span></h4><ol><li><span data-en="Tap <b>Print</b>. Load 4×6 in (10×15 cm) photo paper, set the paper size to 4×6 / 10×15 cm, scale to <b>100% / Actual size</b>, and turn on borderless printing if your printer has it." data-zh="撳<b>列印</b>。放 4×6 吋（10×15 cm）相紙，紙張大小揀 4×6 或 10×15 cm，縮放揀 <b>100%／實際大小</b>，打印機有無邊框模式就開埋。">Tap <b>Print</b>. Load 4×6 in (10×15 cm) photo paper, set the paper size to 4×6 / 10×15 cm, scale to <b>100% / Actual size</b>, and turn on borderless printing if your printer has it.</span></li></ol>
+      <p><span data-en="Strip frames print two strips side by side on one 6×4 — just cut down the middle." data-zh="相片條會喺一張 6×4 並排印兩條，喺中間剪開就得。">Strip frames print two strips side by side on one 6×4 — just cut down the middle.</span></p></details>
+  </div>
+</section>
+<section id="sEdit" class="screen hide">
+  <div class="edsign"><div class="msign"><b>DECORATE</b><svg class="lens" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="ring5" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1 -90 0"/><radialGradient id="glass5" cx=".38" cy=".35"><stop offset="0" stop-color="#3a6f75"/><stop offset=".6" stop-color="#0b2427"/><stop offset="1" stop-color="#050f10"/></radialGradient></defs>
+<circle cx="60" cy="60" r="58" fill="#0f3438"/><circle cx="60" cy="60" r="56" fill="none" stroke="#85ced1" stroke-width="3"/>
+<text font-family="Roboto Slab,Georgia,serif" font-weight="800" font-size="12.5" fill="#85ced1" letter-spacing="2.2"><textPath href="#ring5" startOffset="0">MY PHOTOBOOTH · MY PHOTOBOOTH ·</textPath></text>
+<circle cx="60" cy="60" r="31" fill="#1d1d1d" stroke="#85ced1" stroke-width="3"/><circle cx="60" cy="60" r="24" fill="url(#glass5)"/><circle cx="52" cy="51" r="6" fill="#fff" opacity=".55"/><circle cx="68" cy="68" r="2.5" fill="#fff" opacity=".35"/></svg><b>HERE</b></div><div class="mband"></div></div>
+  <div class="edit">
+    <div>
+      <div class="toolbar"><button class="btn" id="undo" disabled><span data-en="↶ Undo" data-zh="↶ 復原">↶ Undo</span></button><button class="btn" id="prevPh">← Back</button><span class="sp"></span><b class="pop" id="stepLbl" style="font-size:18px"></b><span class="sp"></span><button class="btn main" id="nextPh">Done ✓ Next photo</button><button class="btn sun hide" id="saveBtn"><span data-en="Save" data-zh="儲存">Save</span></button></div>
+      <div class="row hide" id="phChips" style="margin:-4px 0 12px"></div>
+      <p class="note" id="printNote" style="margin:-4px 0 12px"></p>
+      <div class="compare">
+        <figure><figcaption><span><i></i> <span id="capL"></span></span></figcaption><div class="stage ghost" id="origWrap"><canvas id="orig"></canvas></div></figure>
+        <figure><figcaption><span><i></i> <span id="capR"></span></span><button class="cmp" id="cmpBtn"></button></figcaption><div class="stage" id="stageWrap"><canvas id="stage"></canvas></div></figure>
+      </div>
+      <div class="selbar hide" id="selbar"><button class="opt" data-a="sm"><span data-en="− Smaller" data-zh="− 細啲">− Smaller</span></button><button class="opt" data-a="bg"><span data-en="+ Bigger" data-zh="+ 大啲">+ Bigger</span></button><button class="opt" data-a="rl" aria-label="Rotate left">↺</button><button class="opt" data-a="rr" aria-label="Rotate right">↻</button><button class="opt" data-a="dup"><span data-en="Copy" data-zh="複製">Copy</span></button><button class="opt" data-a="top"><span data-en="To front" data-zh="放最前">To front</span></button><button class="opt" data-a="del"><span data-en="Delete" data-zh="刪除">Delete</span></button></div>
+    </div>
+    <div class="panel">
+      <div class="tabs" role="tablist" id="tabs">
+        <button role="tab" data-p="filter" aria-selected="true"><span data-en="Filter" data-zh="濾鏡">Filter</span></button>
+        <button role="tab" data-p="beauty" aria-selected="false"><span data-en="Beauty" data-zh="美顏">Beauty</span></button>
+        <button role="tab" data-p="sticker" aria-selected="false"><span data-en="Stickers" data-zh="貼圖">Stickers</span></button>
+        <button role="tab" data-p="frame" aria-selected="false"><span data-en="Frame" data-zh="邊框">Frame</span></button>
+        <button role="tab" data-p="draw" aria-selected="false"><span data-en="Draw" data-zh="畫筆">Draw</span></button>
+        <button role="tab" data-p="text" aria-selected="false"><span data-en="Text" data-zh="文字">Text</span></button>
+      </div>
+      <div class="pane" id="p-filter"><div class="fgrid" id="fGrid"></div><div id="fSl"></div></div>
+      <div class="pane hide" id="p-beauty">
+        <p class="note"><span data-en="Smooth skin, brighten and rosy glow only change the faces, which are found automatically." data-zh="磨皮、美白同紅潤只會改塊臉，系統會自動搵臉。">Smooth skin, brighten and rosy glow only change the faces, which are found automatically.</span></p>
+        <p class="note" id="faceSt" style="color:var(--aquad);font-weight:700"></p>
+        <div id="bSl" style="display:grid;gap:12px"></div>
+        <hr>
+        <h3><span data-en="Face shape" data-zh="五官">Face shape</span></h3>
+        <p class="note"><span data-en="Found automatically when possible. If a feature isn't picked up, tap it on the photo." data-zh="可以嘅話會自動搵；搵唔到就喺相上面點。">Found automatically when possible. If a feature isn't picked up, tap it on the photo.</span></p>
+        <div class="mk"><div id="slimSl"></div><div class="row"><button class="opt" data-tap="slim"><span data-en="Tap 2 jaw edges" data-zh="點兩邊下巴">Tap 2 jaw edges</span></button><button class="opt" data-clr="slim"><span data-en="Clear" data-zh="清除">Clear</span></button></div><p class="note"><span data-en="Gently slims the jawline and cheeks only." data-zh="只會輕微收窄下巴同面頰。">Gently slims the jawline and cheeks only.</span></p></div>
+        <div class="mk"><div id="eyeSl"></div><div class="row"><button class="opt" data-tap="eye"><span data-en="Tap 2 eyes" data-zh="點兩隻眼">Tap 2 eyes</span></button><button class="opt" data-clr="eye"><span data-en="Clear" data-zh="清除">Clear</span></button></div></div>
+        <div class="mk"><div id="noseSl"></div><div class="row"><button class="opt" data-tap="nose"><span data-en="Tap nose" data-zh="點鼻">Tap nose</span></button><button class="opt" data-clr="nose"><span data-en="Clear" data-zh="清除">Clear</span></button></div></div>
+        <div class="mk"><div id="mouthSl"></div><div class="row"><button class="opt" data-tap="mouth"><span data-en="Tap mouth" data-zh="點嘴">Tap mouth</span></button><button class="opt" data-clr="mouth"><span data-en="Clear" data-zh="清除">Clear</span></button></div></div>
+      </div>
+      <div class="pane hide" id="p-sticker"><p class="note"><span data-en="Tap a sticker to add it, then drag it on the photo. Pull the coral handle to resize and turn." data-zh="撳貼圖加落相度，再拖去想要嘅位置；拖住橙紅色掣可以縮放同轉。">Tap a sticker to add it, then drag it on the photo. Pull the coral handle to resize and turn.</span></p><div class="sgrid" id="sGrid"></div></div>
+      <div class="pane hide" id="p-frame">
+        <h3><span data-en="Photo shape" data-zh="相片形狀">Photo shape</span></h3><div class="row" id="shapeOpts"><button class="opt" data-s="rect"><span data-en="▢ Rectangle" data-zh="▢ 長方形">▢ Rectangle</span></button><button class="opt" data-s="circle"><span data-en="◯ Circle" data-zh="◯ 圓框">◯ Circle</span></button></div>
+        <div id="ringBox" style="display:grid;gap:10px"><h3><span data-en="Ring" data-zh="圓框顏色">Ring</span></h3><div class="row" id="ringOpts"></div><div id="ringSl"></div></div>
+        <div id="radBox"><div id="radSl"></div></div>
+        <h3><span data-en="Colour" data-zh="顏色">Colour</span></h3><div class="sw" id="bgSw"></div>
+        <h3><span data-en="Pattern" data-zh="圖案">Pattern</span></h3><div class="row" id="patOpts"></div>
+        <div id="capBox" style="display:grid;gap:10px">
+          <label class="chk"><input type="checkbox" id="capOn"> <span data-en="Caption" data-zh="標題字">Caption</span></label>
+          <input class="fld" id="capTxt" maxlength="40" aria-label="Caption text">
+          <label class="chk"><input type="checkbox" id="dateOn"> <span data-en="Show date" data-zh="顯示日期">Show date</span></label>
+          <div class="row" id="capFonts"></div>
+        </div>
+      </div>
+      <div class="pane hide" id="p-draw">
+        <h3><span data-en="Pen" data-zh="筆款">Pen</span></h3><div class="row" id="penType"><button class="opt" data-t="pen"><span data-en="Pen" data-zh="普通筆">Pen</span></button><button class="opt" data-t="hollow"><span data-en="Hollow" data-zh="中空筆">Hollow</span></button><button class="opt" data-t="erase"><span data-en="Eraser" data-zh="擦膠">Eraser</span></button></div>
+        <div class="row hide" id="hollowIn"><span class="note"><span data-en="Inside:" data-zh="內裏：">Inside:</span></span><button class="opt" data-i=""><span data-en="Clear" data-zh="透明">Clear</span></button><button class="opt" data-i="#ffffff"><span data-en="White" data-zh="白色">White</span></button></div>
+        <h3><span data-en="Colour" data-zh="顏色">Colour</span></h3><div class="sw" id="penSw"></div><div id="penSl"></div>
+        <button class="opt" id="clrDraw" style="justify-self:start"><span data-en="Clear drawing" data-zh="清除畫筆">Clear drawing</span></button>
+        <p class="note"><span data-en="Hollow pen draws just the outline of your line. The eraser only removes drawing." data-zh="中空筆只會畫線嘅外框；擦膠只會擦走畫咗嘅嘢。">Hollow pen draws just the outline of your line. The eraser only removes drawing.</span></p>
+      </div>
+      <div class="pane hide" id="p-text">
+        <textarea class="fld" id="txtIn" rows="2" aria-label="Text">say cheese!</textarea>
+        <button class="btn main" id="addTxt"><span data-en="Add text" data-zh="加字">Add text</span></button>
+        <h3><span data-en="Font" data-zh="字款">Font</span></h3><div class="row" id="fontOpts"></div>
+        <h3><span data-en="Colour" data-zh="顏色">Colour</span></h3><div class="sw" id="txtSw"></div>
+        <label class="chk"><input type="checkbox" id="txtSt" checked> <span data-en="Outline" data-zh="描邊">Outline</span></label><div class="sw" id="txtScSw"></div>
+        <p class="note"><span data-en="Tap a text on the photo to edit it here." data-zh="撳相上面啲字，就可以喺度改。">Tap a text on the photo to edit it here.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+/* ===== App shell: phone-sized column, app bar, bottom bars ===== */
+html.app{--appw:520px;--sheet:0px}
+html.app{background:var(--aqua)}
+html.app body{max-width:var(--appw);margin:0 auto;min-height:100dvh;box-shadow:0 0 40px rgba(15,52,56,.25);overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+html.app button,html.app .btn,html.app .opt,html.app label{user-select:none;-webkit-user-select:none}
+html.app header{padding-top:env(safe-area-inset-top)}
+html.app .hd{padding:10px 16px 0;gap:8px;flex-wrap:wrap}
+html.app .logo{font-size:21px;flex:1}
+html.app .steps{order:3;width:100%;margin:0;gap:4px;padding:8px 0 10px}
+html.app .steps li{flex:1;font-size:11px;padding:3px 2px;text-align:center;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.app main{padding:14px 16px calc(110px + env(safe-area-inset-bottom))}
+html.app .btn{min-height:46px;padding:9px 16px;font-size:15px}
+html.app .wizhead{margin-bottom:14px}html.app .wizhead h2{font-size:30px}
+html.app .dots{margin-left:0}
+html.app .counts{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+html.app .ccard{padding:16px 10px;border-radius:22px}html.app .ccard .num{font-size:64px}
+html.app .oris{gap:12px}
+html.app .preview{grid-template-columns:minmax(0,1fr);gap:14px}
+html.app .pvbig{min-height:0;padding:16px}html.app .pvbig canvas{max-height:46vh}
+html.app .lays{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.app .fixbar,html.app #goShoot{position:fixed;z-index:30;left:50%;transform:translateX(-50%);width:min(calc(var(--appw) - 32px),calc(100% - 32px));bottom:calc(14px + env(safe-area-inset-bottom))}
+html.app #goShoot{min-height:56px}
+html.app .fixbar{display:flex;gap:10px}html.app .fixbar .btn{flex:1;min-height:54px}
+/* shoot: camera app */
+html.app #sShoot{margin:-14px -16px 0}
+html.app .shoot{grid-template-columns:minmax(0,1fr);gap:0}
+html.app .cam{aspect-ratio:3/4;max-height:none;border-radius:0;border:0}
+html.app .side{border:0;border-radius:24px 24px 0 0;margin-top:-22px;position:relative;padding:18px 16px;gap:12px;box-shadow:0 -6px 20px rgba(0,0,0,.12)}
+html.app .side h2{font-size:20px}html.app .side p{font-size:14px}
+html.app #startBtn{flex:0 0 auto;width:84px;height:84px;min-height:84px;border-radius:50%;margin:0 auto;font-size:15px;padding:0;box-shadow:0 0 0 5px #fff,0 0 0 8px var(--acc);border:0}
+html.app #stopBtn{margin:0 auto;min-width:120px}
+html.app .side>.row:first-of-type{justify-content:center}
+html.app .side .row:nth-of-type(2){justify-content:center}
+html.app .shots{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+/* choose */
+html.app .choose{grid-template-columns:minmax(0,1fr);gap:16px}
+html.app .choose h2{font-size:28px}
+html.app .pick{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html.app .pk{border-radius:12px;border-width:3px}html.app .pk b{width:28px;height:28px;font-size:14px;top:5px;left:5px}
+html.app .pv{position:static}html.app .pv canvas{max-height:38vh}
+/* edit: canvas on top, tools as a bottom sheet with a tab bar */
+html.app .edit{grid-template-columns:minmax(0,1fr);gap:10px}
+html.app .toolbar{gap:6px;margin-bottom:8px}html.app .toolbar .btn{min-height:40px;padding:6px 12px;font-size:14px}
+html.app #stepLbl{order:-1;width:100%;text-align:center;font-size:17px!important}
+html.app .toolbar .sp{display:none}html.app .toolbar #nextPh,html.app .toolbar #saveBtn{margin-left:auto}
+html.app .compare{gap:8px}html.app .compare.solo{grid-template-columns:minmax(0,1fr)}html.app .compare.solo figure:first-child{display:none}
+html.app .compare figcaption{font-size:13px;justify-content:space-between}
+html.app .cmp{font-size:12px;font-weight:700;color:var(--aquad);text-decoration:underline;min-height:28px}
+html.app .stage{padding:8px;border-radius:14px;min-height:120px}
+html.app main:has(#sEdit:not(.hide)){padding-bottom:calc(var(--sheet) + 16px)}
+html.app .panel{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:0;width:min(var(--appw),100%);border-radius:22px 22px 0 0;border-width:2px 2px 0;display:flex;flex-direction:column-reverse;box-shadow:0 -8px 24px rgba(15,52,56,.18);padding-bottom:env(safe-area-inset-bottom);background:#fff}
+html.app .tabs{border-bottom:0;border-top:2px solid var(--ink);background:#fff;overflow-x:auto}
+html.app .tabs button{display:grid;justify-items:center;gap:2px;min-height:58px;font-size:12px;padding:6px 4px;color:var(--muted)}
+html.app .tabs button svg{width:22px;height:22px}
+html.app .tabs button[aria-selected=true]{background:#fff;color:var(--ink)}html.app .tabs button[aria-selected=true] svg{color:var(--acc)}
+html.app .pane{max-height:28vh!important;overflow:auto;padding:14px 16px}
+html.app .pane:before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:var(--line);margin:-4px auto 4px}
+html.app .selbar{margin-top:8px}html.app .selbar .opt{min-height:38px;padding:6px 10px;font-size:13px}
+html.app .fgrid{grid-template-columns:repeat(6,minmax(0,1fr))}
+html.app .sgrid{grid-template-columns:repeat(7,minmax(0,1fr))}
+@media(max-width:420px){html.app .fgrid{grid-template-columns:repeat(4,minmax(0,1fr))}html.app .sgrid{grid-template-columns:repeat(5,minmax(0,1fr))}html.app .lays{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+.bbar{position:fixed;left:0;right:0;bottom:0;z-index:60;height:calc(58px + env(safe-area-inset-bottom));padding:0 clamp(12px,3vw,32px) env(safe-area-inset-bottom);background:var(--aqua);border-top:3px solid var(--ink);display:flex;align-items:center;gap:12px}
+.bbar .home{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:6px 16px 6px 12px;border-radius:999px;border:2px solid var(--ink);background:#fff;font-weight:700;font-size:15px;box-shadow:0 2px 0 var(--ink)}
+.bbar .home svg{width:20px;height:20px}.bbar .home[aria-current=page]{background:var(--ink);color:#fff}
+.bbar .brand{flex:1;text-align:center;font:800 15px "Roboto Slab",Georgia,serif;color:var(--ink);opacity:.75}
+@media(max-width:480px){.bbar .brand{display:none}.bbar .lang{margin-left:auto}}
+html:not(.app) body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+html:not(.app) .front{bottom:calc(58px + env(safe-area-inset-bottom))}
+html:not(.app) header .lang,html:not(.app) .fsign .lang{display:none}
+html.app .bbar{display:none}
+</style>
+<nav class="bbar" aria-label="Bottom bar">
+  <button class="home" id="homeNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span data-en="Home" data-zh="主頁">Home</span></button>
+  <button class="home" id="albumNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg><span data-en="Album" data-zh="相簿">Album</span><b class="abadge hide" id="albumCount"></b></button>
+  <span class="brand">MY PHOTOBOOTH</span>
+  <div class="lang" role="group" aria-label="Language 語言"><button data-lang="en">EN</button><button data-lang="zh">繁中</button></div>
+</nav>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const pad2=n=>String(n).padStart(2,'0');
+const dateStr=()=>{const d=new Date();return `${d.getFullYear()}.${pad2(d.getMonth()+1)}.${pad2(d.getDate())}`};
+const stamp=()=>{const d=new Date();return `${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}-${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}`};
+const ACC='#ff6f61';
+let LANG='en';try{LANG=localStorage.getItem('booth-lang')||((navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en')}catch(e){}
+const T=(en,zh)=>LANG==='zh'?zh:en;
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const Ls=(en,zh)=>`<span data-en="${esc(en)}" data-zh="${esc(zh)}">${esc(T(en,zh))}</span>`;
+function applyLang(l){if(l)LANG=l;try{localStorage.setItem('booth-lang',LANG)}catch(e){}document.documentElement.lang=LANG==='zh'?'zh-Hant-HK':'en';
+  document.querySelectorAll('[data-en]').forEach(e=>{const v=LANG==='zh'?e.dataset.zh:e.dataset.en;if(v.includes('<b>'))e.innerHTML=v;else e.textContent=v});
+  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG))}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>applyLang(b.dataset.lang));
+
+/* ---------- frames ---------- */
+const F=(id,name,zh,W,H,slots,cap,def)=>({id,name,zh,o:W>=H?'landscape':'portrait',W,H,slots:slots.map(([x,y,w,h])=>({x,y,w,h})),cap:cap&&{x:cap[0],y:cap[1],w:cap[2],h:cap[3]},def});
+const CL=[60,995,1680,170];
+const FR={
+solo:F('solo','Single','單張',1200,1800,[[60,60,1080,1440]],[60,1520,1080,240],{bg:'#85ced1',pat:'scallop'}),
+soloL:F('soloL','Single','單張',1800,1200,[[60,60,1680,920]],CL,{bg:'#ffe58a',pat:'stars'}),
+duo:F('duo','Stacked','上下',1200,1800,[[60,60,1080,730],[60,830,1080,730]],[60,1575,1080,185],{bg:'#c9ead9',pat:'stars'}),
+duoL:F('duoL','Side by side','左右',1800,1200,[[60,60,825,920],[915,60,825,920]],CL,{bg:'#ffffff',pat:'stripe'}),
+strip3:F('strip3','Photo strip','經典三格',600,1800,[0,1,2].map(i=>[40,40+i*523,520,493]),[40,1595,520,175],{bg:'#85ced1',pat:'dots'}),
+feat3:F('feat3','Feature','主角',1200,1800,[[60,60,1080,860],[60,950,525,580],[615,950,525,580]],[60,1550,1080,210],{bg:'#ffc2b8',pat:'none'}),
+row3:F('row3','In a row','三格橫',1800,1200,[0,1,2].map(i=>[60+i*570,60,540,920]),CL,{bg:'#85ced1',pat:'dots'}),
+mix3L:F('mix3L','Feature','主角',1800,1200,[[60,60,1040,920],[1130,60,610,445],[1130,535,610,445]],CL,{bg:'#ff6f61',pat:'none'}),
+strip4:F('strip4','Four-cut strip','人生四格',600,1800,[0,1,2,3].map(i=>[40,40+i*397,520,367]),[40,1612,520,160],{bg:'#0f3438',pat:'none'}),
+grid4:F('grid4','2 × 2 grid','四格',1200,1800,[[60,60],[615,60],[60,815],[615,815]].map(([x,y])=>[x,y,525,725]),[60,1560,1080,200],{bg:'#ffe58a',pat:'check'}),
+grid4L:F('grid4L','2 × 2 grid','四格',1800,1200,[[60,60],[915,60],[60,545],[915,545]].map(([x,y])=>[x,y,825,455]),[60,1015,1680,150],{bg:'#ffffff',pat:'hearts'}),
+mix4L:F('mix4L','Feature','主角',1800,1200,[[60,60,1040,920],...[0,1,2].map(i=>[1130,60+i*316.7,610,286.7])],CL,{bg:'#85ced1',pat:'check'}),
+};
+const LAYOUTS={1:{portrait:['solo'],landscape:['soloL']},2:{portrait:['duo'],landscape:['duoL']},3:{portrait:['strip3','feat3'],landscape:['row3','mix3L']},4:{portrait:['strip4','grid4'],landscape:['grid4L','mix4L']}};
+const BASE_STYLE={bg:'#ffffff',pat:'none',rad:24,cap:true,text:'best day ever',date:true,cf:'Mochiy Pop One',shape:'rect',ring:'wood',ringW:5};
+const COLORS=['#ffffff','#85ced1','#0f3438','#ffc2b8','#ff6f61','#ffe58a','#c9ead9','#d8c8ff','#c99a6e'];
+const PATTERNS=[['none','Plain','純色'],['dots','Dots','波點'],['check','Gingham','格仔'],['stripe','Stripes','間條'],['hearts','Hearts','心心'],['stars','Stars','星星'],['scallop','Lace','花邊']];
+const RINGS=[['wood','Wood','#c8935e','木紋'],['white','White','#ffffff','白色'],['gold','Gold','#d9b45a','金色'],['aqua','Aqua','#85ced1','水藍'],['coral','Coral','#ff6f61','珊瑚紅'],['ink','Ink','#0f3438','深藍']];
+const FONTS=[['Mochiy Pop One','Pop','可愛'],['Chiron GoRound TC','Round','圓體'],['LXGW WenKai TC','Brush','楷書'],['Pacifico','Script','草書'],['Caveat','Hand','手寫']];
+const INK_COLORS=['#ffffff','#0f3438','#ff6f61','#85ced1','#ffd84d','#ff7aa8','#5fd3a0','#9b7bff','#ff9f43'];
+
+const lum=hex=>{const n=parseInt(hex.slice(1),16);return (.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+function rr(x,X,Y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
+function heartP(x,cx,cy,s){x.beginPath();x.moveTo(cx,cy+s*.9);x.bezierCurveTo(cx-s*1.4,cy,cx-s*.9,cy-s*1.1,cx,cy-s*.35);x.bezierCurveTo(cx+s*.9,cy-s*1.1,cx+s*1.4,cy,cx,cy+s*.9);x.fill()}
+function starP(x,cx,cy,r){x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;x.lineTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q)}x.closePath();x.fill()}
+
+function drawBg(ctx,W,H,st){
+  ctx.fillStyle=st.bg;ctx.fillRect(0,0,W,H);
+  const p=st.pat;if(p==='none')return;
+  const sh=lum(st.bg)>.5?'rgba(15,52,56,.13)':'rgba(255,255,255,.22)';
+  const t=Math.round(Math.max(W,H)/20);
+  if(p==='scallop'){ctx.fillStyle=sh;const r=t*.38;
+    for(let x=r;x<W;x+=r*2){[r*.6,H-r*.6].forEach(y=>{ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()})}
+    for(let y=r;y<H;y+=r*2){[r*.6,W-r*.6].forEach(x=>{ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()})}
+    ctx.fillStyle=st.bg;for(let x=r;x<W;x+=r*2){[r*.6,H-r*.6].forEach(y=>{ctx.beginPath();ctx.arc(x,y,r*.28,0,7);ctx.fill()})}
+    return}
+  const c=mk(t,t),x=c.getContext('2d');x.fillStyle=sh;
+  if(p==='dots'){[[.25,.25],[.75,.75]].forEach(([a,b])=>{x.beginPath();x.arc(t*a,t*b,t*.11,0,7);x.fill()})}
+  else if(p==='check'){x.fillRect(0,0,t/2,t);x.fillRect(0,0,t,t/2)}
+  else if(p==='stripe'){x.fillRect(0,0,t/2,t)}
+  else if(p==='hearts'){heartP(x,t*.25,t*.28,t*.14);heartP(x,t*.75,t*.78,t*.14)}
+  else if(p==='stars'){starP(x,t*.25,t*.25,t*.15);starP(x,t*.75,t*.75,t*.1)}
+  ctx.fillStyle=ctx.createPattern(c,'repeat');ctx.fillRect(0,0,W,H);
+}
+function coverDraw(ctx,im,s){const iw=im.width,ih=im.height,sc=Math.max(s.w/iw,s.h/ih),dw=iw*sc,dh=ih*sc;ctx.drawImage(im,s.x+(s.w-dw)/2,s.y+(s.h-dh)/2,dw,dh)}
+function coverCanvas(im,w,h){const c=mk(w,h);coverDraw(c.getContext('2d'),im,{x:0,y:0,w:c.width,h:c.height});return c}
+function drawCap(ctx,fr,st){
+  if(!fr.cap||!st.cap)return;const c=fr.cap,ink=lum(st.bg)>.5?'#0f3438':'#ffffff';
+  ctx.save();ctx.fillStyle=ink;ctx.textAlign='center';ctx.textBaseline='middle';
+  const fam=`"${st.cf}","Chiron GoRound TC",sans-serif`;
+  let fs=Math.min(c.h*(st.date?.42:.52),c.w*.14);ctx.font=`${fs}px ${fam}`;
+  while(st.text&&ctx.measureText(st.text).width>c.w*.92&&fs>10){fs*=.92;ctx.font=`${fs}px ${fam}`}
+  if(st.text)ctx.fillText(st.text,c.x+c.w/2,c.y+c.h*(st.date?.4:.5));
+  if(st.date){ctx.font=`700 ${Math.min(c.h*.17,c.w*.07)}px "Chiron GoRound TC",sans-serif`;ctx.globalAlpha=.75;ctx.fillText(dateStr(),c.x+c.w/2,c.y+c.h*(st.text?.8:.5))}
+  ctx.restore();
+}
+const circ=s=>{const d=Math.min(s.w,s.h)*.96;return{cx:s.x+s.w/2,cy:s.y+s.h/2,r:d/2}};
+function drawRing(ctx,s,st){const {cx,cy,r}=circ(s),lw=r*2*st.ringW/100,R=r-lw/2;const ring=RINGS.find(q=>q[0]===st.ring)||RINGS[0];
+  ctx.save();ctx.lineWidth=lw;
+  if(st.ring==='wood'||st.ring==='gold'){const g=ctx.createLinearGradient(cx-r,cy-r,cx+r,cy+r),base=ring[2];g.addColorStop(0,st.ring==='wood'?'#dcae7b':'#f1d68a');g.addColorStop(.5,base);g.addColorStop(1,st.ring==='wood'?'#a8703e':'#b38b33');ctx.strokeStyle=g}else ctx.strokeStyle=ring[2];
+  ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.stroke();
+  ctx.lineWidth=Math.max(1,lw*.08);ctx.strokeStyle='rgba(0,0,0,.18)';[R-lw/2,R+lw/2].forEach(q=>{ctx.beginPath();ctx.arc(cx,cy,q,0,7);ctx.stroke()});
+  if(st.ring==='wood'){ctx.strokeStyle='rgba(120,70,30,.18)';ctx.lineWidth=Math.max(1,lw*.05);[-.22,.18].forEach(k=>{ctx.beginPath();ctx.arc(cx,cy,R+lw*k,0,7);ctx.stroke()})}
+  ctx.restore()}
+function renderFrame(ctx,fr,st,imgs){
+  drawBg(ctx,fr.W,fr.H,st);
+  const rad=st.rad*Math.min(fr.W,fr.H)/1200,round=st.shape==='circle';
+  fr.slots.forEach((s,i)=>{ctx.save();if(round){const c=circ(s);ctx.beginPath();ctx.arc(c.cx,c.cy,c.r,0,7)}else rr(ctx,s.x,s.y,s.w,s.h,fr.overlay?0:rad);ctx.clip();const im=imgs&&imgs[i];
+    if(im)coverDraw(ctx,im,s);else{ctx.fillStyle='#d3ecee';ctx.fillRect(s.x,s.y,s.w,s.h);const cx=s.x+s.w/2,cy=s.y+s.h/2,r=Math.min(s.w,s.h)*.22;
+      ctx.fillStyle='#eef8f8';ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();ctx.fillStyle='#8cc5c8';[-1,1].forEach(k=>{ctx.beginPath();ctx.arc(cx+k*r*.35,cy-r*.1,r*.09,0,7);ctx.fill()});
+      ctx.strokeStyle='#8cc5c8';ctx.lineWidth=r*.08;ctx.lineCap='round';ctx.beginPath();ctx.arc(cx,cy+r*.1,r*.35,.2*Math.PI,.8*Math.PI);ctx.stroke()}
+    ctx.restore();if(round)drawRing(ctx,s,st)});
+  if(fr.overlay)ctx.drawImage(fr.overlay,0,0,fr.W,fr.H);
+  drawCap(ctx,fr,st);
+}
+function frameCanvas(fr,st,imgs,maxSide){const sc=maxSide/Math.max(fr.W,fr.H),cv=mk(fr.W*sc,fr.H*sc),x=cv.getContext('2d');x.setTransform(sc,0,0,sc,0,0);renderFrame(x,fr,st,imgs);return cv}
+
+/* ---------- stickers (hand-drawn style SVG) ---------- */
+const O=(w=5)=>`stroke="#3a2630" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+const hp=(cx,cy,s)=>`M${cx} ${cy+s*.9}C${cx-s*1.4} ${cy} ${cx-s*.9} ${cy-s*1.1} ${cx} ${cy-s*.35}C${cx+s*.9} ${cy-s*1.1} ${cx+s*1.4} ${cy} ${cx} ${cy+s*.9}Z`;
+const sp=(cx,cy,R,r,n=5)=>Array.from({length:n*2},(_,i)=>{const a=-Math.PI/2+i*Math.PI/n,q=i%2?r:R;return (cx+Math.cos(a)*q).toFixed(1)+','+(cy+Math.sin(a)*q).toFixed(1)}).join(' ');
+const eyes=(y,a=46,b=74)=>`<circle cx="${a}" cy="${y}" r="4" fill="#3a2630"/><circle cx="${b}" cy="${y}" r="4" fill="#3a2630"/>`;
+const blush=(y,a=36,b=84)=>`<ellipse cx="${a}" cy="${y}" rx="7" ry="4.5" fill="#ff8fb0"/><ellipse cx="${b}" cy="${y}" rx="7" ry="4.5" fill="#ff8fb0"/>`;
+const smile=(y)=>`<path d="M53 ${y}q7 7 14 0" fill="none" ${O(4)}/>`;
+const STK={
+heart:`<path d="${hp(60,62,40)}" fill="#ff7aa8" ${O()}/><ellipse cx="40" cy="46" rx="6" ry="10" fill="#fff" opacity=".85" transform="rotate(-35 40 46)"/>`,
+star:`<polygon points="${sp(60,64,52,25)}" fill="#ffd84d" ${O()}/>${eyes(64,49,71)}${blush(74,42,78)}${smile(72)}`,
+sparkle:`<path d="M58 10C62 44 72 54 106 58 72 62 62 72 58 108 54 72 44 62 10 58 44 54 54 44 58 10Z" fill="#fff3a0" ${O()}/><path d="M98 12c1 8 4 11 12 12-8 1-11 4-12 12-1-8-4-11-12-12 8-1 11-4 12-12z" fill="#ffc4d6" ${O(3.5)}/>`,
+cloud:`<path d="M28 92c-17 0-21-23-4-28-2-19 21-27 31-14 6-19 36-19 40 2 17-2 23 21 8 29 2 8-6 11-12 11z" fill="#fff" ${O()}/>${eyes(70,48,72)}${blush(78,40,80)}${smile(77)}`,
+cat:`<path d="M20 56 24 16 52 38Z" fill="#ffe0c2" ${O()}/><path d="M100 56 96 16 68 38Z" fill="#ffe0c2" ${O()}/><path d="M28 44 30 26 42 36Z" fill="#ffb3c8"/><path d="M92 44 90 26 78 36Z" fill="#ffb3c8"/><ellipse cx="60" cy="70" rx="44" ry="37" fill="#ffe0c2" ${O()}/>${eyes(66,44,76)}${blush(78,32,88)}<path d="M56 74h8l-4 5z" fill="#ff7aa8"/><path d="M52 84q4 4 8 0 4 4 8 0" fill="none" ${O(3.5)}/><path d="M8 70h18M10 80l16-4M112 70H94M110 80l-16-4" ${O(3)}/>`,
+bunny:`<ellipse cx="42" cy="34" rx="12" ry="30" fill="#fff" ${O()} transform="rotate(-10 42 34)"/><ellipse cx="78" cy="34" rx="12" ry="30" fill="#fff" ${O()} transform="rotate(10 78 34)"/><ellipse cx="42" cy="36" rx="5" ry="18" fill="#ffb3c8" transform="rotate(-10 42 36)"/><ellipse cx="78" cy="36" rx="5" ry="18" fill="#ffb3c8" transform="rotate(10 78 36)"/><ellipse cx="60" cy="80" rx="42" ry="32" fill="#fff" ${O()}/>${eyes(78)}${blush(88,34,86)}<path d="M56 86q4 5 8 0" fill="none" ${O(3.5)}/>`,
+bear:`<circle cx="26" cy="34" r="16" fill="#d49a6a" ${O()}/><circle cx="94" cy="34" r="16" fill="#d49a6a" ${O()}/><circle cx="60" cy="66" r="44" fill="#d49a6a" ${O()}/><ellipse cx="60" cy="82" rx="19" ry="14" fill="#f6dcc2"/>${eyes(62,42,78)}<ellipse cx="60" cy="76" rx="6" ry="4.5" fill="#3a2630"/><path d="M54 86q6 5 12 0" fill="none" ${O(3.5)}/>${blush(76,30,90)}`,
+flower:`${[0,1,2,3,4].map(i=>{const a=-Math.PI/2+i*Math.PI*2/5;return `<circle cx="${(60+Math.cos(a)*30).toFixed(1)}" cy="${(62+Math.sin(a)*30).toFixed(1)}" r="21" fill="#ffb3cf" ${O()}/>`}).join('')}<circle cx="60" cy="62" r="19" fill="#ffd84d" ${O()}/>${eyes(59,53,67).replace(/r="4"/g,'r="3"')}<path d="M56 66q4 4 8 0" fill="none" ${O(3)}/>`,
+bow:`<path d="M56 64 42 106 52 99 58 108 62 68M64 64 78 106 68 99 62 108 58 68" fill="#ff5c8a" ${O()}/><path d="M60 60C40 28 10 34 12 60 10 86 40 92 60 60Z" fill="#ff5c8a" ${O()}/><path d="M60 60C80 28 110 34 108 60 110 86 80 92 60 60Z" fill="#ff5c8a" ${O()}/><ellipse cx="60" cy="60" rx="11" ry="13" fill="#ff7aa0" ${O()}/><path d="M24 54q6-10 16-6M96 54q-6-10-16-6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>`,
+crown:`<path d="M16 90 20 36 42 60 60 24 78 60 100 36 104 90Z" fill="#ffd84d" ${O()}/><rect x="16" y="82" width="88" height="14" rx="4" fill="#ffc23d" ${O()}/><circle cx="60" cy="66" r="7" fill="#ff7aa8" ${O(3.5)}/><circle cx="36" cy="72" r="5" fill="#8fe0c0" ${O(3)}/><circle cx="84" cy="72" r="5" fill="#8fd3ff" ${O(3)}/>`,
+rainbow:`<path d="M16 84a44 44 0 0 1 88 0" fill="none" stroke="#3a2630" stroke-width="42"/><path d="M16 84a44 44 0 0 1 88 0" fill="none" stroke="#ff7a8a" stroke-width="11"/><path d="M27 84a33 33 0 0 1 66 0" fill="none" stroke="#ffd84d" stroke-width="11"/><path d="M38 84a22 22 0 0 1 44 0" fill="none" stroke="#8fd3ff" stroke-width="11"/><path d="M6 92c0-10 12-14 18-8 4-8 18-6 18 4 0 6-4 8-8 8H12c-4 0-6-2-6-4zM78 92c0-10 12-14 18-8 4-8 18-6 18 4 0 6-4 8-8 8H84c-4 0-6-2-6-4z" fill="#fff" ${O(4)}/>`,
+berry:`<path d="M60 110C30 98 16 66 22 46 30 32 46 36 60 40 74 36 90 32 98 46 104 66 90 98 60 110Z" fill="#ff5468" ${O()}/><path d="M38 38 50 22 60 34 70 22 82 38 66 42 60 52 54 42Z" fill="#6fcf8a" ${O(4)}/>${[[44,62],[60,70],[76,62],[52,84],[68,84],[60,98],[38,78],[82,78]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2.6" ry="4" fill="#ffe58a"/>`).join('')}`,
+blush:`<ellipse cx="60" cy="60" rx="46" ry="26" fill="#ff8fb0" opacity=".85"/><path d="M36 70l9-16M56 70l9-16M76 70l9-16" stroke="#e0486f" stroke-width="5" stroke-linecap="round"/>`,
+ears:`<path d="M8 100Q60 58 112 100" fill="none" stroke="#3a2630" stroke-width="9" stroke-linecap="round"/><path d="M20 90 28 24 60 74Z" fill="#3a2630" ${O()}/><path d="M100 90 92 24 60 74Z" fill="#3a2630" ${O()}/><path d="M29 80 33 42 49 70Z" fill="#ffb3c8"/><path d="M91 80 87 42 71 70Z" fill="#ffb3c8"/>`,
+glasses:`<path d="M10 50 22 46M110 50 98 46" ${O()}/><path d="${hp(34,62,24)}" fill="#ff4f8b" ${O()} opacity=".95"/><path d="${hp(86,62,24)}" fill="#ff4f8b" ${O()} opacity=".95"/><path d="M50 52q10-7 20 0" fill="none" ${O()}/><ellipse cx="26" cy="54" rx="4" ry="7" fill="#fff" opacity=".8" transform="rotate(-35 26 54)"/><ellipse cx="78" cy="54" rx="4" ry="7" fill="#fff" opacity=".8" transform="rotate(-35 78 54)"/>`,
+yay:`<path d="M16 18h88a10 10 0 0 1 10 10v44a10 10 0 0 1-10 10H54l-22 20 5-20H16A10 10 0 0 1 6 72V28a10 10 0 0 1 10-10z" fill="#fff" ${O()}/><text x="60" y="61" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="28" fill="#ff4f8b">YAY!</text>`,
+love:`<path d="M14 18h92a10 10 0 0 1 10 10v44a10 10 0 0 1-10 10H70l16 20-28-20H14A10 10 0 0 1 4 72V28a10 10 0 0 1 10-10z" fill="#ffd84d" ${O()}/><text x="60" y="61" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="26" fill="#3a2630">LOVE</text>`,
+smiley:`<circle cx="60" cy="60" r="46" fill="#ffe58a" ${O()}/><path d="M36 54q8-11 16 0M68 54q8-11 16 0" fill="none" ${O()}/><path d="M40 68q20 26 40 0z" fill="#ff7a8a" ${O(4)}/>${blush(70,28,92)}`,
+paw:`<ellipse cx="60" cy="80" rx="25" ry="21" fill="#ffc4d6" ${O()}/>${[[30,50],[48,34],[72,34],[90,50]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="10" ry="12" fill="#ffc4d6" ${O()}/>`).join('')}`,
+cherry:`<path d="M42 84Q50 42 80 20M80 84Q76 50 80 20" fill="none" stroke="#3f8f5c" stroke-width="5" stroke-linecap="round"/><path d="M80 20q20-6 28 8-18 6-28-8z" fill="#6fcf8a" ${O(3.5)}/><circle cx="40" cy="90" r="19" fill="#ff4f6b" ${O()}/><circle cx="80" cy="90" r="19" fill="#ff4f6b" ${O()}/><ellipse cx="34" cy="84" rx="4" ry="6" fill="#fff" opacity=".8"/><ellipse cx="74" cy="84" rx="4" ry="6" fill="#fff" opacity=".8"/>`,
+notes:`<path d="M42 90V32l50-12v58" fill="none" ${O(6)}/><path d="M42 32l50-12v12L42 44z" fill="#3a2630"/><ellipse cx="32" cy="90" rx="13" ry="10" fill="#8fd3ff" ${O()}/><ellipse cx="82" cy="78" rx="13" ry="10" fill="#c9b5ff" ${O()}/>`,
+bolt:`<polygon points="68,8 22,66 56,66 44,112 100,46 64,46" fill="#ffd84d" ${O()}/>`,
+};
+const STK_IMG={};
+Object.entries(STK).forEach(([k,v])=>{const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="480" height="480">${v}</svg>`);STK_IMG[k]=im;im.onload=()=>{if(S.frame&&cur==='sEdit')paint()}});
+
+/* ---------- filters ---------- */
+const FILTERS=[
+['none','Original','原圖',{}],
+['soft','Soft','柔和',{br:.04,con:.92,sat:.9,fade:.3,glow:.18}],
+['peach','Peach','蜜桃',{br:.03,sat:1.05,tint:[14,0,6],warm:.3}],
+['milk','Milk','牛奶',{br:.08,con:.9,sat:.78,fade:.4,tint:[4,4,6]}],
+['film','Film','菲林',{con:1.08,sat:.88,warm:.35,fade:.35,vig:.4,grain:.07}],
+['aqua','Aqua','水藍',{sat:.95,warm:-.4,tint:[-8,8,10],br:.03}],
+['sunny','Sunny','暖陽',{br:.03,sat:1.12,warm:.65}],
+['bw','B&W','黑白',{gray:1,con:1.15}],
+['vintage','Vintage','復古',{sepia:.6,con:.95,fade:.35,vig:.45}],
+['dream','Dreamy','夢幻',{br:.05,glow:.45,sat:1.05,tint:[8,0,10]}],
+['pop','Pop','鮮艷',{con:1.12,sat:1.4}],
+['sakura','Sakura','櫻花',{gray:.65,tint:[30,0,14],br:.05}],
+];
+const FMAP=Object.fromEntries(FILTERS.map(f=>[f[0],f[3]]));
+
+function pass(s,d,r,step,lstep,len,lines){const k=1/(2*r+1);for(let l=0;l<lines;l++){const b=l*lstep;for(let c=0;c<3;c++){let acc=0;for(let i=-r;i<=r;i++)acc+=s[b+clamp(i,0,len-1)*step+c];for(let i=0;i<len;i++){d[b+i*step+c]=acc*k;acc+=s[b+Math.min(len-1,i+r+1)*step+c]-s[b+Math.max(0,i-r)*step+c]}}}}
+function blur(src,w,h,r){const n=w*h,a=new Float32Array(n*3),b=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=src[i*4];a[i*3+1]=src[i*4+1];a[i*3+2]=src[i*4+2]}
+  for(let it=0;it<2;it++){pass(a,b,r,3,w*3,w,h);pass(b,a,r,w*3,3,h,w)}
+  const o=new Float32Array(n*4);for(let i=0;i<n;i++){o[i*4]=a[i*3];o[i*4+1]=a[i*3+1];o[i*4+2]=a[i*3+2]}return o}
+function samp(src,w,h,sx,sy,d,o){sx=clamp(sx,0,w-1);sy=clamp(sy,0,h-1);const ix=Math.floor(sx),iy=Math.floor(sy),fx=sx-ix,fy=sy-iy,ix1=Math.min(w-1,ix+1),iy1=Math.min(h-1,iy+1);
+  const A=(iy*w+ix)*4,B=(iy*w+ix1)*4,C=(iy1*w+ix)*4,D=(iy1*w+ix1)*4;for(let c=0;c<3;c++)d[o+c]=(src[A+c]*(1-fx)+src[B+c]*fx)*(1-fy)+(src[C+c]*(1-fx)+src[D+c]*fx)*fy}
+function warpPts(src,w,h,eyes,k){const d=new Uint8ClampedArray(src);
+  for(const e of eyes){const R=e.r,R2=R*R,x0=Math.max(0,Math.floor(e.x-R)),x1=Math.min(w-1,Math.ceil(e.x+R)),y0=Math.max(0,Math.floor(e.y-R)),y1=Math.min(h-1,Math.ceil(e.y+R));
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const dx=x-e.x,dy=y-e.y,q=dx*dx+dy*dy;if(q>=R2)continue;const t=1-q/R2,f=1-k*t*t;samp(src,w,h,e.x+dx*f,e.y+dy*f,d,(y*w+x)*4)}}
+  return d}
+/* push brush (liquify): local translation warp (Gustafson), done in place */
+function pushWarp(d,w,h,P){const m2=P.dx*P.dx+P.dy*P.dy;if(m2<.01)return;const R=P.r,R2=R*R,mg=Math.ceil(Math.sqrt(m2))+2;
+  const x0=Math.max(0,Math.floor(P.x-R-mg)),x1=Math.min(w-1,Math.ceil(P.x+R+mg)),y0=Math.max(0,Math.floor(P.y-R-mg)),y1=Math.min(h-1,Math.ceil(P.y+R+mg));
+  const bw=x1-x0+1,bh=y1-y0+1;if(bw<2||bh<2)return;const t=new Uint8ClampedArray(bw*bh*4);
+  for(let y=0;y<bh;y++)t.set(d.subarray(((y+y0)*w+x0)*4,((y+y0)*w+x1+1)*4),y*bw*4);
+  const ya=Math.max(y0,Math.floor(P.y-R)),yb=Math.min(y1,Math.ceil(P.y+R)),xa=Math.max(x0,Math.floor(P.x-R)),xb=Math.min(x1,Math.ceil(P.x+R));
+  for(let y=ya;y<=yb;y++)for(let x=xa;x<=xb;x++){const dx=x-P.x,dy=y-P.y,q=dx*dx+dy*dy;if(q>=R2)continue;const r=(R2-q)/(R2-q+m2),k=r*r;samp(t,bw,bh,x-k*P.dx-x0,y-k*P.dy-y0,d,(y*w+x)*4)}}
+/* face slimming: one smooth horizontal squeeze that follows the face contour.
+   Strength eases in below the cheekbones, is fullest along the jaw, and fades out at the chin,
+   so the jawline stays a single gentle curve (no dents). Centre of the face barely moves. */
+const ss=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+function xAt(pts,y){if(y<=pts[0].y)return pts[0].x;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(y<=b.y){const t=(y-a.y)/((b.y-a.y)||1);return a.x+(b.x-a.x)*t}}return pts[pts.length-1].x}
+function warpSlim(src,w,h,specs,amt){const d=new Uint8ClampedArray(src);
+  for(const J of specs){const {L,R,y0,yj,yc,fw}=J,yEnd=yc+fw*.15;
+    const ya=Math.max(0,Math.floor(y0)),yb=Math.min(h-1,Math.ceil(yEnd));
+    for(let y=ya;y<=yb;y++){const lx=xAt(L,y),rx=xAt(R,y),mid=(lx+rx)/2,hw=Math.max(fw*.12,(rx-lx)/2);
+      const wv=y<yj?ss((y-y0)/(yj-y0)):y<=yc?1:1-ss((y-yc)/(yEnd-yc));if(wv<=0)continue;
+      const S=amt*.09*hw*wv,xa=Math.max(0,Math.floor(mid-hw*1.75)),xb=Math.min(w-1,Math.ceil(mid+hw*1.75));
+      for(let x=xa;x<=xb;x++){const dx=x-mid,u=Math.abs(dx)/hw,f=u<=1?u*u:1-ss((u-1)/.75);if(f<=0)continue;
+        samp(src,w,h,x+Math.sign(dx)*S*f,y,d,(y*w+x)*4)}}}
+  return d}
+/* when faces can't be found automatically: build a natural jaw contour from the two tapped jaw edges */
+function jawFromTaps(t){const out=[];for(let j=0;j+1<t.length;j+=2){const a=t[j],b=t[j+1],fw=dist(a,b),cx=(a.x+b.x)/2,hw=fw/2,ty=(a.y+b.y)/2;
+    const prof=[[-.45,1],[-.2,1.02],[0,1],[.18,.86],[.32,.6],[.42,.3],[.47,0]];
+    out.push({L:prof.map(([dy,k])=>({x:cx-hw*k,y:ty+fw*dy})),R:prof.map(([dy,k])=>({x:cx+hw*k,y:ty+fw*dy})),y0:ty-fw*.4,yj:ty-fw*.02,yc:ty+fw*.47,fw})}
+  return out}
+/* soft mask from the face ovals the user marked */
+function regionMask(regs,w,h){const m=new Float32Array(w*h);
+  for(const r of regs){const x0=Math.max(0,Math.floor(r.x-r.rx*1.1)),x1=Math.min(w-1,Math.ceil(r.x+r.rx*1.1)),y0=Math.max(0,Math.floor(r.y-r.ry*1.1)),y1=Math.min(h-1,Math.ceil(r.y+r.ry*1.1));
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const dx=(x-r.x)/r.rx,dy=(y-r.y)/r.ry,q=Math.sqrt(dx*dx+dy*dy);let t=clamp((1.08-q)/.3,0,1);t=t*t*(3-2*t);const i=y*w+x;if(t>m[i])m[i]=t}}
+  return m}
+function skinMask(d,w,h){const m=new Float32Array(w*h);for(let p=0,j=0;p<d.length;p+=4,j++){const r=d[p],g=d[p+1],b=d[p+2],cb=128-.168736*r-.331264*g+.5*b,cr=128+.5*r-.418688*g-.081312*b;
+    const e=Math.min(cb-77,127-cb,cr-133,173-cr);m[j]=e<=0?0:e>=8?1:e/8}return m}
+const inOval=(p,r)=>((p.x-r.x)/r.rx)**2+((p.y-r.y)/r.ry)**2<=1;
+function procSlot(src,i,fx,useFace){
+  const f=FMAP[fx.f]||{},t=fx.f==='none'?0:fx.t;
+  const regs=useFace?(S.regions[i]||[]):[],pushes=useFace?(S.push[i]||[]):[];
+  const pts=k=>useFace?[...(S.faces[i]||[]).flatMap(q=>q[k]),...((S.man[k]||[])[i]||[])]:[];
+  const warps=Object.keys(FEAT).filter(k=>k!=='slim').map(k=>[pts(k),fx[k]*FEAT[k].k]).filter(([p,a])=>a&&p.length);
+  const slimPts=fx.slim>0&&useFace?[...(S.faces[i]||[]).map(q=>q.jaw),...jawFromTaps((S.man.slim||[])[i]||[])]:[];
+  const skin=useFace&&S.det==='fail',doBeauty=(regs.length>0||skin)&&(fx.sm||fx.wh||fx.ro);
+  if(!t&&!doBeauty&&!warps.length&&!slimPts.length&&!pushes.length)return src;
+  const w=src.width,h=src.height;let d=src.getContext('2d').getImageData(0,0,w,h).data;
+  pushes.forEach(P=>pushWarp(d,w,h,P));
+  if(slimPts.length)d=warpSlim(d,w,h,slimPts,fx.slim);
+  warps.forEach(([p,a])=>{d=warpPts(d,w,h,p,a)});
+  const sm=doBeauty?fx.sm:0,wh=doBeauty?fx.wh:0,ro=doBeauty?fx.ro:0,cx=w/2,cy=h/2;
+  const needBl=sm>0||(t&&f.glow);const bl=needBl?blur(d,w,h,Math.max(2,Math.round(Math.min(w,h)/90))):null;
+  const mask=doBeauty?(regs.length?regionMask(regs,w,h):skinMask(d,w,h)):null;
+  let out=new Uint8ClampedArray(d);
+  if(mask)for(let p=0,j=0;p<d.length;p+=4,j++){const mv=mask[j];if(!mv)continue;const r0=d[p],g0=d[p+1],b0=d[p+2];let r=r0,g=g0,b=b0;
+    if(sm){const br=bl[p],bg=bl[p+1],bb=bl[p+2],df=(Math.abs(br-r)+Math.abs(bg-g)+Math.abs(bb-b))/3,k=sm*Math.exp(-df*df/420);r+=(br-r)*k;g+=(bg-g)*k;b+=(bb-b)*k}
+    if(wh){r+=(255-r)*wh*.3;g+=(255-g)*wh*.28;b+=(255-b)*wh*.26}
+    if(ro){const sk=(r0>90&&g0>40&&b0>20&&r0>g0&&r0>b0)?1:.45;r+=ro*46*sk;g-=ro*10*sk;b+=ro*8*sk}
+    out[p]=r0+(r-r0)*mv;out[p+1]=g0+(g-g0)*mv;out[p+2]=b0+(b-b0)*mv}
+  if(t){for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=(y*w+x)*4;let r=out[p],g=out[p+1],b=out[p+2],R=r,G=g,B=b;
+      if(f.br){R+=f.br*255;G+=f.br*255;B+=f.br*255}
+      if(f.con){R=(R-128)*f.con+128;G=(G-128)*f.con+128;B=(B-128)*f.con+128}
+      if(f.sat!=null){const L=.299*R+.587*G+.114*B;R=L+(R-L)*f.sat;G=L+(G-L)*f.sat;B=L+(B-L)*f.sat}
+      if(f.gray){const L=.299*R+.587*G+.114*B;R+=(L-R)*f.gray;G+=(L-G)*f.gray;B+=(L-B)*f.gray}
+      if(f.sepia){const a=.393*R+.769*G+.189*B,c=.349*R+.686*G+.168*B,e=.272*R+.534*G+.131*B;R+=(a-R)*f.sepia;G+=(c-G)*f.sepia;B+=(e-B)*f.sepia}
+      if(f.warm){R+=f.warm*18;B-=f.warm*18}
+      if(f.tint){R+=f.tint[0];G+=f.tint[1];B+=f.tint[2]}
+      if(f.fade){R+=(50-R*.22)*f.fade;G+=(50-G*.22)*f.fade;B+=(50-B*.22)*f.fade}
+      if(f.glow){const gr=bl[p],gg=bl[p+1],gb=bl[p+2];R+=(255-(255-R)*(255-gr)/255-R)*f.glow;G+=(255-(255-G)*(255-gg)/255-G)*f.glow;B+=(255-(255-B)*(255-gb)/255-B)*f.glow}
+      if(f.vig){const dx=(x-cx)/cx,dy=(y-cy)/cy,m=1-f.vig*Math.max(0,(dx*dx+dy*dy)/2-.12)*1.3;R*=m;G*=m;B*=m}
+      if(f.grain){const n=(Math.random()-.5)*f.grain*255;R+=n;G+=n;B+=n}
+      out[p]=r+(R-r)*t;out[p+1]=g+(G-g)*t;out[p+2]=b+(B-b)*t}}
+  const c=mk(w,h);c.getContext('2d').putImageData(new ImageData(out,w,h),0,0);return c;
+}
+
+/* ---------- state ---------- */
+const FX0={f:'none',t:1,sm:0,wh:0,ro:0,slim:0,eye:0,nose:0,mouth:0};
+const FEAT={slim:{taps:2,r:.05,k:1,zh:'下巴',name:'Jawline',next:['Now tap the other edge of the jaw.','再點另一邊下巴。']},eye:{taps:2,r:.09,k:.72,zh:'眼',name:'Eyes',next:['Now tap the other eye.','再點另一隻眼。']},nose:{taps:1,r:.075,k:.5,zh:'鼻',name:'Nose'},mouth:{taps:1,r:.1,k:.45,zh:'嘴',name:'Mouth'}};
+const S={frame:null,style:{...BASE_STYLE},shots:[],picks:[],fx:{...FX0},objs:[],strokes:[],man:{},tapKind:'',faces:[],regions:[],push:[],brush:{r:90,k:.6},tab:'filter',hover:null,eyeTaps:0,det:'no',slotSrc:[],slotOut:[],sel:-1,mode:'move',
+  pen:{c:'#ff6f61',w:16,t:'pen',in:''},txt:{f:'Mochiy Pop One',c:'#ffffff',st:true,sc:'#0f3438'},sound:true,facing:'user',mirror:true,stream:null,detected:false};
+const W={n:0,o:'',id:''};
+const need=()=>S.frame.slots.length;
+const APP=document.documentElement.classList.contains('app'),HOME=APP?'sHome':'sFront';
+let cur=HOME;
+function show(id){cur=id;const an=document.getElementById('albumNav');if(an)an.setAttribute('aria-current',id==='sAlbum'?'page':'false');const hn=document.getElementById('homeNav');if(hn)hn.toggleAttribute('aria-current',id===HOME),hn.setAttribute('aria-current',id===HOME?'page':'false');$('#steps').classList.toggle('hide',id===HOME);$('header').classList.toggle('hide',id==='sFront'||(!APP&&(id==='sChoose'||id==='sEdit'||id==='sAlbum')));$$('.screen').forEach(s=>s.classList.toggle('hide',s.id!==id));const k=['sFrame','sShoot','sChoose','sEdit'].indexOf(id);$$('#steps li').forEach((li,i)=>{li.className=i===k?'on':i<k?'done':''});if(id!=='sShoot')stopCam();window.scrollTo(0,0)}
+
+/* ---------- 1. frame wizard ---------- */
+function wiz(step){if(!APP&&(step==='w1'||step==='w2'))step='wm';if(!APP&&step==='w3')step='wm3';['wm','wm3','w1','w2','w3'].forEach(s=>$('#'+s).classList.toggle('hide',s!==step));$('header').classList.toggle('hide',step==='wm'||step==='wm3');if(step==='wm3')$('#m3Msg').classList.add('hide');if(step==='wm')markM();window.scrollTo(0,0)}
+function markM(){$$('#mcs .mc').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===W.n));$$('#mos .mo').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===W.o))}
+const mMsg=t=>{$('#mMsg').textContent=t;$('#mMsg').classList.toggle('hide',!t)};
+$$('#mcs .mc').forEach(b=>b.onclick=()=>{W.n=+b.dataset.n;mMsg('');markM()});
+$$('#mos .mo').forEach(b=>b.onclick=()=>{W.o=b.dataset.o;mMsg('');markM()});
+$('#mPreview').onclick=()=>{if(!W.n||!W.o){mMsg(T('Choose the number of photos and portrait or landscape first.','請先揀相片數量同直定橫。'));return}
+  W.id=LAYOUTS[W.n][W.o][0];buildPreview();wiz('w3')};
+$$('[data-back]').forEach(b=>b.onclick=()=>wiz(b.dataset.back));
+const MINI={1:'1fr/1fr',2:'1fr 1fr/1fr',3:'1fr 1fr 1fr/1fr',4:'1fr 1fr/1fr 1fr'};
+[1,2,3,4].forEach(n=>{const b=document.createElement('button');b.className='ccard';
+  b.innerHTML=`<div class="num">${n}</div><div class="mini" style="grid-template:${MINI[n]}">${'<i></i>'.repeat(n)}</div><b>${Ls(`${n} photo${n>1?'s':''}`,`${n} 張相`)}</b><span>${Ls(`you take ${n+2}, keep ${n}`,`影 ${n+2} 張，揀 ${n} 張`)}</span>`;
+  b.onclick=()=>{W.n=n;$('#w2p').innerHTML=Ls(`${n} photo${n>1?'s':''} chosen. Which way should the frame face?`,`揀咗 ${n} 張相。相框要直定橫？`);wiz('w2')};$('#counts').append(b)});
+$$('#w2 [data-o]').forEach(b=>b.onclick=()=>{W.o=b.dataset.o;W.id=LAYOUTS[W.n][W.o][0];buildPreview();wiz('w3')});
+function buildPreview(){const ids=LAYOUTS[W.n][W.o],L=$(APP?'#lays':'#lays3');L.innerHTML='';
+  if(ids.length>1)ids.forEach(id=>{const fr=FR[id],b=document.createElement('button');b.className='lay'+(id===W.id?' on':'');b.append(frameCanvas(fr,{...BASE_STYLE,...fr.def},null,200));
+    const t=document.createElement('div');t.innerHTML=`<b>${Ls(fr.name,fr.zh)}</b><span>${Ls(`${fr.slots.length} photos`,`${fr.slots.length} 張相`)}</span>`;b.append(t);b.onclick=()=>{W.id=id;buildPreview()};L.append(b)});
+  else{const fr=FR[ids[0]],t=document.createElement('p');t.className='note';t.innerHTML=Ls(`${fr.name} · ${fr.o} · ${fr.slots.length} photo${fr.slots.length>1?'s':''}`,`${fr.zh} · ${fr.o==='portrait'?'直身':'橫身'} · ${fr.slots.length} 張相`);L.append(t)}
+  const fr=FR[W.id],big=frameCanvas(fr,{...BASE_STYLE,...fr.def},null,1100);const cid=APP?'pvBig':'pv3';big.id=cid;$('#'+cid).replaceWith(big);if(!APP){if(trayFor!==W.id){trayFor=null;$('#tray3').classList.add('hide');$('#upLbl3').innerHTML=Ls('Upload photo','上載相片')}else renderTray()}}
+$('#upFrame2').onchange=e=>$('#upFrame').onchange(e);
+$('#goShoot').onclick=()=>pickFrame(FR[W.id]);
+/* frame template: 4×6 in at 300 dpi, grey design area, see-through photo windows */
+function makeTemplate(fr){const c=mk(fr.W,fr.H),x=c.getContext('2d'),u=Math.min(fr.W,fr.H)/1200;
+  x.fillStyle='#e9eef0';x.fillRect(0,0,fr.W,fr.H);
+  x.strokeStyle='#c9d3d6';x.lineWidth=1;const g=40*u;for(let i=g;i<fr.W;i+=g){x.beginPath();x.moveTo(i,0);x.lineTo(i,fr.H);x.stroke()}for(let i=g;i<fr.H;i+=g){x.beginPath();x.moveTo(0,i);x.lineTo(fr.W,i);x.stroke()}
+  const m=18*u;x.setLineDash([12*u,8*u]);x.strokeStyle='#ff6f61';x.lineWidth=3*u;x.strokeRect(m,m,fr.W-2*m,fr.H-2*m);x.setLineDash([]);
+  fr.slots.forEach((s,i)=>{x.clearRect(s.x,s.y,s.w,s.h);x.strokeStyle='#3f9fa3';x.lineWidth=4*u;x.setLineDash([14*u,10*u]);x.strokeRect(s.x-4*u,s.y-4*u,s.w+8*u,s.h+8*u);x.setLineDash([]);
+    const r=26*u,cx=s.x+r+6*u,cy=s.y-4*u;x.fillStyle='#0f3438';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.fillStyle='#fff';x.font=`700 ${30*u}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(i+1,cx,cy+1)});
+  x.fillStyle='#4d7478';x.textAlign='center';x.textBaseline='middle';
+  const area=fr.cap||{x:0,y:fr.H-160*u,w:fr.W,h:140*u},fs=Math.min(30*u,area.w/22);x.font=`700 ${fs}px sans-serif`;
+  x.fillText(T('Design area — draw anything here','設計範圍 — 呢度任你畫'),area.x+area.w/2,area.y+area.h*.38);
+  x.font=`${fs*.78}px sans-serif`;x.fillText(T('Keep the windows see-through · save as PNG','相位保持透明 · 存做 PNG'),area.x+area.w/2,area.y+area.h*.62);
+  x.fillText(`${fr.W>fr.H?'6 × 4':fr.W*2.5<=fr.H?'2 × 6':'4 × 6'} in · ${fr.W} × ${fr.H} px · 300 dpi${fr.W*2.5<=fr.H?T(' (prints 2 per 4×6)','（一張 4×6 印兩條）'):''}`,area.x+area.w/2,area.y+area.h*.84);
+  return c}
+$('#m3Start').onclick=()=>{trayFor=null;pickFrame(FR[W.id])};
+$('#m3Tpl').onclick=()=>$('#getTpl').onclick();
+async function filesToShots(files){for(const f of files){try{const u=URL.createObjectURL(f),im=await loadImg(u),sc=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),c=mk(im.naturalWidth*sc,im.naturalHeight*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);addShot(c)}catch(err){}}}
+/* page 3 upload tray: add photos one at a time (or several), remove any, then continue */
+let trayFor=null;
+function renderTray(){const n=need(),k=S.shots.length,t=$('#tray3');t.classList.toggle('hide',!k);
+  $('#upLbl3').innerHTML=k?Ls('+ Add another photo','+ 再加一張相'):Ls('Upload photo','上載相片');
+  $('#trayCount').innerHTML=k<n?Ls(`${k} of ${n} photos added — add ${n-k} more`,`已加 ${k} / ${n} 張，仲要 ${n-k} 張`):Ls(`${k} photos added — ready to choose`,`已加 ${k} 張，可以揀相`);
+  const g=$('#trayImgs');g.innerHTML='';S.shots.forEach((sh,i)=>{const d=document.createElement('div'),im=new Image();im.src=sh.u;im.alt='';const x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label',T(`Remove photo ${i+1}`,`移除第 ${i+1} 張`));
+    x.onclick=()=>{S.shots.splice(i,1);S.picks=[];renderTray()};const no=document.createElement('i');no.textContent=i+1;d.append(im,no,x);g.append(d)});
+  $('#trayGo').disabled=k<n}
+$('#upPh3').onchange=async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;
+  if(trayFor!==W.id){const fr=FR[W.id];S.frame=fr;S.style={...BASE_STYLE,...(fr.def||{})};S.shots=[];S.picks=[];S.objs=[];S.strokes=[];S.fx={...FX0};trayFor=W.id}
+  $('#m3Msg').classList.add('hide');await filesToShots(files);renderTray()};
+$('#trayClear').onclick=()=>{S.shots=[];S.picks=[];renderTray()};
+$('#trayGo').onclick=()=>{S.picks=[];buildChoose();show('sChoose')};
+$('#getTpl').onclick=async()=>{const fr=FR[W.id],c=makeTemplate(fr);const b=await withDpi(await new Promise(r=>c.toBlob(r,'image/png')),'image/png');
+  const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=`frame-template-${fr.id}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)};
+function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src})}
+$('#upFrame').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;const err=$(APP?'#upErr':'#mMsg');err.classList.add('hide');
+  try{const url=URL.createObjectURL(file),img=await loadImg(url);let w=img.naturalWidth,h=img.naturalHeight;const sc=Math.min(1,2000/Math.max(w,h));w=Math.round(w*sc);h=Math.round(h*sc);
+    const ov=mk(w,h);ov.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
+    const ds=Math.min(1,320/Math.max(w,h)),sw=Math.round(w*ds),sh=Math.round(h*ds),sm=mk(sw,sh),sx=sm.getContext('2d');sx.drawImage(ov,0,0,sw,sh);
+    const a=sx.getImageData(0,0,sw,sh).data,seen=new Uint8Array(sw*sh),slots=[];
+    for(let i=0;i<sw*sh;i++){if(seen[i]||a[i*4+3]>110)continue;let minx=sw,miny=sh,maxx=0,maxy=0,cnt=0;const st=[i];seen[i]=1;
+      while(st.length){const j=st.pop(),x=j%sw,y=(j/sw)|0;cnt++;if(x<minx)minx=x;if(x>maxx)maxx=x;if(y<miny)miny=y;if(y>maxy)maxy=y;
+        for(const n of [x>0?j-1:-1,x<sw-1?j+1:-1,y>0?j-sw:-1,y<sh-1?j+sw:-1]){if(n>=0&&!seen[n]&&a[n*4+3]<=110){seen[n]=1;st.push(n)}}}
+      if(cnt>sw*sh*.01)slots.push({x:minx/ds-3,y:miny/ds-3,w:(maxx-minx+1)/ds+6,h:(maxy-miny+1)/ds+6})}
+    if(!slots.length)throw new Error(T('No see-through photo windows found. Save the frame as a PNG with transparent holes where the photos go.','搵唔到透明相位。請將相框存做 PNG，放相嘅位置要係透明。'));
+    slots.sort((p,q)=>Math.abs(p.y-q.y)<Math.min(p.h,q.h)*.5?p.x-q.x:p.y-q.y);
+    pickFrame({id:'custom',name:'Your frame',zh:'自訂相框',o:w>=h?'landscape':'portrait',W:w,H:h,slots,cap:null,overlay:ov,def:{bg:'#ffffff',pat:'none'}});
+  }catch(ex){err.textContent=ex.message||T('Could not read that image.','讀唔到呢張圖。');err.classList.remove('hide')}};
+function pickFrame(fr){S.frame=fr;S.style={...BASE_STYLE,...(fr.def||{})};S.shots=[];S.picks=[];S.objs=[];S.strokes=[];S.fx={...FX0};enterShoot()}
+
+/* ---------- 2. shoot ---------- */
+const video=$('#video');
+function enterShoot(){const n=need();$('#shootT').innerHTML=Ls(S.frame.name,S.frame.zh);
+  $('#shootP').innerHTML=Ls(`You'll take ${n+2} photos and keep ${n}. Press Start: 5 seconds to get ready, then 10 seconds between each photo.`,`會影 ${n+2} 張，揀 ${n} 張。撳開始：有 5 秒準備，之後每張相隔 10 秒。`);
+  renderShots();show('sShoot');startCam()}
+async function startCam(){stopCam();$('#camErr').classList.add('hide');$('#startBtn').disabled=true;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camFail(T('This browser won’t give the page the camera here. Open the page over https (or as a file in Chrome), or upload photos instead.','呢個瀏覽器喺度唔俾用相機。請用 https 開，或者喺 Chrome 開檔案，又或者改為上載相片。'));return}
+  try{S.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:S.facing,width:{ideal:1920},height:{ideal:1080}},audio:false});
+    video.srcObject=S.stream;await video.play().catch(()=>{});$('#startBtn').disabled=false;
+    video.onloadedmetadata=layoutGuide;setTimeout(layoutGuide,300)}
+  catch(e){camFail(e&&e.name==='NotAllowedError'?T('Camera permission was blocked. Allow the camera in your browser’s address bar, then reload — or upload photos instead.','相機權限被封鎖咗。請喺網址列允許使用相機再重新載入，或者改為上載相片。'):T('No camera found. You can upload photos instead.','搵唔到相機，可以改為上載相片。'))}}
+function camFail(msg){$('#camErrT').textContent=msg;$('#camErr').classList.remove('hide');$('#startBtn').disabled=true;$('#guide').classList.add('hide')}
+function stopCam(){abortShoot=true;if(S.stream){S.stream.getTracks().forEach(t=>t.stop());S.stream=null}video.srcObject=null}
+function layoutGuide(){if(!S.frame)return;const cam=$('#cam'),g=$('#guide'),Wd=cam.clientWidth,Hd=cam.clientHeight,vw=video.videoWidth,vh=video.videoHeight;if(!vw){g.classList.add('hide');return}
+  g.classList.remove('hide');const sc=Math.min(Wd/vw,Hd/vh),dw=vw*sc,dh=vh*sc,s=S.frame.slots[0],ga=s.w/s.h;let gw=dw,gh=dw/ga;if(gh>dh){gh=dh;gw=dh*ga}
+  Object.assign(g.style,{width:gw+'px',height:gh+'px',left:(Wd-gw)/2+'px',top:(Hd-gh)/2+'px'})}
+function renderShots(){const r=$('#shotRow'),total=S.frame?need()+2:0;r.innerHTML='';
+  for(let i=0;i<total;i++){const sh=S.shots[i];if(sh){const im=new Image();im.src=sh.u;im.alt=`Photo ${i+1}`;r.append(im)}else{const e=document.createElement('i');e.textContent=i+1;r.append(e)}}}
+function addShot(c){const t=mk(320,320*c.height/c.width);t.getContext('2d').drawImage(c,0,0,t.width,t.height);S.shots.push({c,u:t.toDataURL('image/jpeg',.8)})}
+function capture(){const vw=video.videoWidth,vh=video.videoHeight;if(!vw)return;const c=mk(vw,vh),x=c.getContext('2d');if(S.mirror){x.translate(vw,0);x.scale(-1,1)}x.drawImage(video,0,0,vw,vh);addShot(c);renderShots()}
+let AC=null;const ac=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC};
+function beep(hi){if(!S.sound||!AC)return;try{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.value=hi?990:660;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.15)}catch(e){}}
+function shutter(){if(!S.sound||!AC)return;try{const n=AC.sampleRate*.14,buf=AC.createBuffer(1,n,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=.5;s.buffer=buf;s.connect(g).connect(AC.destination);s.start()}catch(e){}}
+function showCount(n,l){const c=$('#count'),b=$('#countN');c.classList.remove('hide');b.textContent=n;b.classList.remove('go');void b.offsetWidth;b.classList.add('go');$('#countL').textContent=l}
+let running=false,abortShoot=false;
+async function runShoot(){if(running||!S.stream)return;ac();running=true;abortShoot=false;S.shots=[];renderShots();
+  $('#startBtn').classList.add('hide');$('#stopBtn').classList.remove('hide');const total=need()+2;
+  for(let i=0;i<total&&!abortShoot;i++){const secs=i===0?5:10;
+    for(let s=secs;s>0&&!abortShoot;s--){showCount(s,i===0?T(`Photo 1 of ${total} · get ready`,`第 1 張（共 ${total} 張）· 準備`):T(`Photo ${i+1} of ${total} · next`,`第 ${i+1} 張（共 ${total} 張）· 下一張`));beep(s<=3);await sleep(1000)}
+    if(abortShoot)break;$('#count').classList.add('hide');capture();const f=$('#flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');shutter();await sleep(500)}
+  $('#count').classList.add('hide');running=false;$('#startBtn').classList.remove('hide');$('#stopBtn').classList.add('hide');
+  if(!abortShoot&&S.shots.length>=total){S.picks=[];buildChoose();show('sChoose')}}
+$('#startBtn').onclick=runShoot;
+$('#stopBtn').onclick=()=>{abortShoot=true};
+$('#flipBtn').onclick=()=>{if(running)return;S.facing=S.facing==='user'?'environment':'user';S.mirror=S.facing==='user';syncMirror();startCam()};
+function syncMirror(){video.classList.toggle('mir',S.mirror);$('#mirBtn').classList.toggle('on',S.mirror)}
+$('#mirBtn').onclick=()=>{S.mirror=!S.mirror;syncMirror()};
+$('#sndBtn').onclick=()=>{S.sound=!S.sound;$('#sndBtn').classList.toggle('on',S.sound)};
+$('#backFrame').onclick=()=>{abortShoot=true;show('sFrame');wiz('w1')};
+$('#upShots').onchange=async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;abortShoot=true;
+  for(const f of files){try{const u=URL.createObjectURL(f),im=await loadImg(u),sc=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),c=mk(im.naturalWidth*sc,im.naturalHeight*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);addShot(c)}catch(err){}}
+  renderShots();if(S.shots.length>=need()){S.picks=[];buildChoose();show('sChoose')}else{$('#shootP').textContent=T(`Add at least ${need()} photos (you have ${S.shots.length}).`,`最少要 ${need()} 張相（而家有 ${S.shots.length} 張）。`)}};
+
+/* ---------- 3. choose ---------- */
+function buildChoose(){const n=need();if(S.picks.length!==n)S.picks=Array.from({length:n},(_,k)=>S.picks[k]??null);
+  $('#chooseT').innerHTML=Ls(`Choose ${n} of ${S.shots.length}`,`${S.shots.length} 張揀 ${n} 張`);const g=$('#pickGrid');g.innerHTML='';
+  S.shots.forEach((sh,i)=>{const b=document.createElement('button');b.className='pk';const im=new Image();im.src=sh.u;im.alt=T(`Photo ${i+1}`,`第 ${i+1} 張`);im.draggable=false;b.append(im);
+    const k=S.picks.indexOf(i);if(k>=0){b.classList.add('on');const t=document.createElement('b');t.textContent=k+1;b.append(t)}
+    bindDrag(b,()=>({from:'grid',shot:i}),tapShot);g.append(b)});
+  $('#toEdit').disabled=S.picks.some(v=>v==null);drawPickPv(-1)}
+function drawPickPv(hover){const fr=S.frame,cv=frameCanvas(fr,S.style,S.picks.map(i=>i==null?null:S.shots[i].c),900),x=cv.getContext('2d'),u=Math.min(fr.W,fr.H)/1200;
+  fr.slots.forEach((s,k)=>{if(k===hover){x.save();x.fillStyle='rgba(255,111,97,.28)';x.fillRect(s.x,s.y,s.w,s.h);x.lineWidth=10*u;x.strokeStyle='#ff6f61';x.strokeRect(s.x+5*u,s.y+5*u,s.w-10*u,s.h-10*u);x.restore()}
+    const r=Math.max(40*u,Math.min(s.w,s.h)*.07),cx=s.x+r+14*u,cy=s.y+r+14*u;x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle=S.picks[k]==null?'#0f3438':'#ff6f61';x.fill();x.lineWidth=4*u;x.strokeStyle='#fff';x.stroke();
+    x.fillStyle='#fff';x.font=`700 ${r*1.1}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(k+1,cx,cy+1)});
+  cv.id='pickPv';$('#pickPv').replaceWith(cv)}
+function pvSlotAt(px,py){const cv=$('#pickPv'),r=cv.getBoundingClientRect();if(px<r.left||px>r.right||py<r.top||py>r.bottom)return -1;
+  const fx=(px-r.left)/r.width*S.frame.W,fy=(py-r.top)/r.height*S.frame.H;return S.frame.slots.findIndex(s=>fx>=s.x&&fx<=s.x+s.w&&fy>=s.y&&fy<=s.y+s.h)}
+function tapShot(src){const at=S.picks.indexOf(src.shot);if(at>=0)S.picks[at]=null;else{const e=S.picks.indexOf(null);
+    if(e<0){$('#chooseP').textContent=T('Every spot is filled. Drag a photo onto a spot to replace it, or tap a photo in the frame to take it out.','所有位置都放滿咗。將相拖去某一格就可以換，或者撳相框入面嘅相拎走。');return}S.picks[e]=src.shot}
+  buildChoose()}
+let drag=null;
+function startDrag(src,x,y){const g=new Image();g.src=S.shots[src.shot].u;g.className='dragGhost';document.body.append(g);drag={...src,g,hover:-1};moveDrag(x,y)}
+function moveDrag(x,y){if(!drag)return;drag.g.style.left=x+'px';drag.g.style.top=y+'px';const k=pvSlotAt(x,y);if(k!==drag.hover){drag.hover=k;drawPickPv(k)}}
+function endDrag(x,y){if(!drag)return;const d=drag;drag=null;d.g.remove();const k=pvSlotAt(x,y);
+  if(k>=0){const prev=S.picks.indexOf(d.shot),there=S.picks[k];S.picks[k]=d.shot;if(prev>=0&&prev!==k)S.picks[prev]=there}
+  else if(d.from==='slot')S.picks[d.slot]=null;
+  buildChoose()}
+function bindDrag(el,getSrc,onTap){
+  el.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button!==0)return;const src=getSrc(e);if(!src)return;e.preventDefault();const sx=e.clientX,sy=e.clientY;let on=false;
+    const mv=ev=>{if(!on&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>6){on=true;startDrag(src,ev.clientX,ev.clientY)}if(on)moveDrag(ev.clientX,ev.clientY)};
+    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(on)endDrag(ev.clientX,ev.clientY);else onTap(src)};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+  el.addEventListener('touchstart',e=>{const t=e.touches[0],src=getSrc(t);if(!src)return;const sx=t.clientX,sy=t.clientY;let on=false,moved=false;
+    const timer=setTimeout(()=>{if(!moved){on=true;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}startDrag(src,sx,sy)}},280);
+    const mv=ev=>{const p=ev.touches[0];if(on){ev.preventDefault();moveDrag(p.clientX,p.clientY)}else if(Math.hypot(p.clientX-sx,p.clientY-sy)>8){moved=true;clearTimeout(timer)}};
+    const end=ev=>{clearTimeout(timer);el.removeEventListener('touchmove',mv);el.removeEventListener('touchend',end);el.removeEventListener('touchcancel',end);const p=ev.changedTouches[0];
+      if(on)endDrag(p.clientX,p.clientY);else if(!moved&&ev.type==='touchend'){ev.preventDefault();onTap(src)}};
+    el.addEventListener('touchmove',mv,{passive:false});el.addEventListener('touchend',end);el.addEventListener('touchcancel',end)},{passive:true});
+  el.addEventListener('contextmenu',e=>e.preventDefault())}
+bindDrag($('.pv'),e=>{const k=pvSlotAt(e.clientX,e.clientY);return k>=0&&S.picks[k]!=null?{from:'slot',slot:k,shot:S.picks[k]}:null},src=>{S.picks[src.slot]=null;buildChoose()});
+$('#resetPk').onclick=()=>{S.picks=S.picks.map(()=>null);buildChoose()};
+$('#retake').onclick=()=>{S.shots=[];S.picks=[];trayFor=null;enterShoot()};
+$('#toEdit').onclick=enterEdit;
+
+/* ---------- 4. editor ---------- */
+const stage=$('#stage'),orig=$('#orig');let comp,base,strokeC,liveC,tmpC,origFull,hist=[],raf=0;
+function enterEdit(){const fr=S.frame;
+  S.slotSrc=fr.slots.map((s,i)=>coverCanvas(S.shots[S.picks[i]].c,s.w,s.h));S.slotOut=S.slotSrc.slice();S.faces=[];S.man=Object.fromEntries(Object.keys(FEAT).map(k=>[k,fr.slots.map(()=>[])]));S.regions=fr.slots.map(()=>[]);S.push=fr.slots.map(()=>[]);S.detected=false;S.det='no';
+  comp=mk(fr.W,fr.H);base=mk(fr.W,fr.H);strokeC=mk(fr.W,fr.H);liveC=mk(fr.W,fr.H);tmpC=mk(fr.W,fr.H);hist=[];$('#undo').disabled=true;S.sel=-1;
+  origFull=frameCanvas(fr,{...BASE_STYLE,...(fr.def||{})},S.slotSrc,Math.max(fr.W,fr.H));
+  $('#capBox').classList.toggle('hide',!fr.cap);$('#faceSt').textContent='';setMode('move');
+  S.fxs=fr.slots.map(()=>({...FX0}));show('sEdit');renderStrokes();process(0);goStep(0);selUI()}
+let procT;function process(delay=25,only){clearTimeout(procT);procT=setTimeout(()=>{S.slotOut=S.slotSrc.map((c,i)=>only==null||i===only?procSlot(c,i,S.fxs[i],true):S.slotOut[i]);renderBase();paint()},delay)}
+/* one photo at a time, then a preview of the whole frame */
+let V={x:0,y:0,w:1,h:1};
+const say2=t=>{$('#printNote').innerHTML=t;$('#printNote').classList.toggle('hide',!t)};
+const single=()=>typeof S.step==='number';
+function goStep(st){S.step=st;S.sel=-1;const fr=S.frame,n=fr.slots.length;
+  if(single()){const sl=fr.slots[st],m=Math.max(sl.w,sl.h)*.04;V={x:Math.max(0,sl.x-m),y:Math.max(0,sl.y-m),w:0,h:0};V.w=Math.min(fr.W,sl.x+sl.w+m)-V.x;V.h=Math.min(fr.H,sl.y+sl.h+m)-V.y;S.fx=S.fxs[st];
+    $('#stepLbl').innerHTML=Ls(`Photo ${st+1} of ${n}`,`第 ${st+1} 張（共 ${n} 張）`);$('#capL').innerHTML=Ls('Original','原圖');$('#capR').innerHTML=Ls(`Decorating photo ${st+1}`,`裝飾緊第 ${st+1} 張`);
+    $('#nextPh').innerHTML=st<n-1?Ls('Done ✓ Next photo','完成 ✓ 下一張'):Ls('Done ✓ See preview','完成 ✓ 預覽');$('#prevPh').innerHTML=st>0?Ls('← Previous photo','← 上一張'):Ls('← Re-choose','← 重新揀相')}
+  else{V={x:0,y:0,w:fr.W,h:fr.H};S.fx=S.fxs[0];$('#stepLbl').innerHTML=Ls('Preview · prints 4×6 in','預覽 · 4×6 吋');if(printLayout(fr).strip)say2(Ls('Saves as a 4×6 in print with two copies of the strip side by side — cut down the middle.','會存成 4×6 吋相，兩條相並排，喺中間剪開就得。'));else say2(Ls('Saves as a 4×6 in print (300 dpi).','會存成 4×6 吋相（300 dpi）。'));$('#capL').innerHTML=Ls('Original','原圖');$('#capR').innerHTML=Ls('Your photo','完成品');$('#prevPh').innerHTML=Ls('← Edit photos','← 返去改相')}
+  ['nextPh'].forEach(id=>$('#'+id).classList.toggle('hide',!single()));['saveBtn','phChips'].forEach(id=>$('#'+id).classList.toggle('hide',single()));
+  if(single())say2('');const ch=$('#phChips');ch.innerHTML='';if(!single()){const l=document.createElement('span');l.className='note';l.innerHTML=Ls('Edit a photo again:','再改一張：');ch.append(l);fr.slots.forEach((_,i)=>{const b=document.createElement('button');b.className='opt';b.innerHTML=Ls(`Photo ${i+1}`,`第 ${i+1} 張`);b.onclick=()=>goStep(i);ch.append(b)})}
+  const show1=single()?['filter','beauty','sticker','draw','text']:['frame','sticker','draw','text'];
+  $$('#tabs button').forEach(b=>b.classList.toggle('hide',!show1.includes(b.dataset.p)));
+  if(!show1.includes(S.tab))$(`#tabs button[data-p=${show1[0]}]`).click();
+  if(single())buildFilterGrid();syncControls();setMode(S.tab==='draw'?'draw':'move');selUI();fit();window.scrollTo(0,0)}
+$('#nextPh').onclick=()=>{const n=S.frame.slots.length;goStep(S.step<n-1?S.step+1:'all')};
+$('#prevPh').onclick=()=>{if(!single())goStep(S.frame.slots.length-1);else if(S.step>0)goStep(S.step-1);else{buildChoose();show('sChoose')}};
+function renderBase(){const x=base.getContext('2d');x.clearRect(0,0,base.width,base.height);renderFrame(x,S.frame,S.style,S.slotOut)}
+/* strokes */
+function strokePath(x,s,w,col){x.strokeStyle=x.fillStyle=col;x.lineWidth=w;x.lineCap=x.lineJoin='round';const p=s.p;x.beginPath();
+  if(p.length===1){x.arc(p[0][0],p[0][1],w/2,0,7);x.fill();return}
+  x.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length-1;i++){x.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2)}const l=p[p.length-1];x.lineTo(l[0],l[1]);x.stroke()}
+function drawStroke(x,s){x.save();
+  if(s.t==='erase'){x.globalCompositeOperation='destination-out';strokePath(x,s,s.w,'#000')}
+  else if(s.t==='hollow'){const tx=tmpC.getContext('2d');tx.save();tx.clearRect(0,0,tmpC.width,tmpC.height);strokePath(tx,s,s.w,s.c);tx.globalCompositeOperation=s.in?'source-over':'destination-out';strokePath(tx,s,s.w*.52,s.in||'#000');tx.restore();x.drawImage(tmpC,0,0)}
+  else strokePath(x,s,s.w,s.c);
+  x.restore()}
+function renderStrokes(){const x=strokeC.getContext('2d');x.clearRect(0,0,strokeC.width,strokeC.height);S.strokes.forEach(s=>drawStroke(x,s))}
+/* objects */
+const unitS=()=>Math.min(S.frame.W,S.frame.H)*.24, unitT=()=>Math.min(S.frame.W,S.frame.H)*.085;
+function txtFont(o){return `${o.s*unitT()}px "${o.f}","Chiron GoRound TC",sans-serif`}
+function objSize(o){if(o.t==='st'){const z=o.s*unitS();return{w:z,h:z}}const x=comp.getContext('2d');x.font=txtFont(o);const ls=o.v.split('\n'),fs=o.s*unitT();return{w:Math.max(...ls.map(l=>x.measureText(l).width))+fs*.3,h:ls.length*fs*1.2}}
+function drawObj(x,o){x.save();x.translate(o.x,o.y);x.rotate(o.r);
+  if(o.t==='st'){const z=o.s*unitS(),im=STK_IMG[o.k];if(im&&im.complete&&im.naturalWidth)x.drawImage(im,-z/2,-z/2,z,z)}
+  else{const fs=o.s*unitT(),ls=o.v.split('\n');x.font=txtFont(o);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+    ls.forEach((l,i)=>{const y=(i-(ls.length-1)/2)*fs*1.2;if(o.st){x.lineWidth=fs*.2;x.strokeStyle=o.sc;x.strokeText(l,0,y)}x.fillStyle=o.c;x.fillText(l,0,y)})}
+  x.restore()}
+function paintNow(){if(!comp)return;const x=comp.getContext('2d');x.clearRect(0,0,comp.width,comp.height);x.drawImage(base,0,0);x.drawImage(strokeC,0,0);
+  if(act&&act.t==='draw'&&act.s.t!=='erase'){const l=liveC.getContext('2d');l.clearRect(0,0,liveC.width,liveC.height);drawStroke(l,act.s);x.drawImage(liveC,0,0)}
+  S.objs.forEach(o=>drawObj(x,o))}
+function paint(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;paintNow();const d=stage.getContext('2d');d.setTransform(1,0,0,1,0,0);d.clearRect(0,0,stage.width,stage.height);d.drawImage(comp,V.x,V.y,V.w,V.h,0,0,stage.width,stage.height);d.save();d.translate(-V.x*stage.width/V.w,-V.y*stage.width/V.w);overlayUI(d);d.restore()})}
+function handles(o){const {w,h}=objSize(o),pd=S.frame.W*.012,c=Math.cos(o.r),s=Math.sin(o.r),at=(lx,ly)=>({x:o.x+lx*c-ly*s,y:o.y+lx*s+ly*c});return{w,h,pd,del:at(-w/2-pd,-h/2-pd),sc:at(w/2+pd,h/2+pd)}}
+function overlayUI(d){const k=stage.width/V.w,dpr=stage.width/stage.clientWidth||1;
+  if(S.mode==='tap'){const K=S.tapKind;S.frame.slots.forEach((s,i)=>{[...(S.faces[i]||[]).flatMap(f=>f[K]).map(e=>[e,'#ffd84d']),...(S.man[K][i]||[]).map(e=>[e,ACC])].forEach(([e,col])=>{d.beginPath();d.arc((s.x+e.x)*k,(s.y+e.y)*k,e.r*k,0,7);d.strokeStyle=col;d.lineWidth=2*dpr;d.setLineDash([5*dpr,4*dpr]);d.stroke();d.setLineDash([])})})}
+  const o=S.objs[S.sel];if(!o)return;const h=handles(o);
+  d.save();d.translate(o.x*k,o.y*k);d.rotate(o.r);d.setLineDash([7*dpr,5*dpr]);d.strokeStyle=ACC;d.lineWidth=2*dpr;d.strokeRect((-h.w/2-h.pd)*k,(-h.h/2-h.pd)*k,(h.w+h.pd*2)*k,(h.h+h.pd*2)*k);d.restore();
+  const R=13*dpr;
+  d.beginPath();d.arc(h.sc.x*k,h.sc.y*k,R,0,7);d.fillStyle=ACC;d.fill();d.lineWidth=2.5*dpr;d.strokeStyle='#fff';d.stroke();
+  d.beginPath();d.arc(h.sc.x*k,h.sc.y*k,R*.45,-.3,Math.PI*1.4);d.stroke();
+  d.beginPath();d.arc(h.del.x*k,h.del.y*k,R,0,7);d.fillStyle='#0f3438';d.fill();d.strokeStyle='#fff';d.stroke();
+  d.beginPath();const a=R*.38;d.moveTo(h.del.x*k-a,h.del.y*k-a);d.lineTo(h.del.x*k+a,h.del.y*k+a);d.moveTo(h.del.x*k+a,h.del.y*k-a);d.lineTo(h.del.x*k-a,h.del.y*k+a);d.stroke()}
+function fit(){const fr=S.frame;if(!fr||cur!=='sEdit')return;const wrap=$('#stageWrap'),mw=wrap.clientWidth-(APP?20:28);let mh;if(APP){const sh=$('.panel').getBoundingClientRect().height;document.documentElement.style.setProperty('--sheet',sh+'px');mh=window.innerHeight-sh-wrap.getBoundingClientRect().top+window.scrollY-60}else{const top=wrap.getBoundingClientRect().top+window.scrollY;mh=window.innerWidth>980?window.innerHeight-top-150:window.innerHeight*.55};
+  const sc=Math.min(mw/V.w,Math.max(220,mh)/V.h),cw=Math.floor(V.w*sc),ch=Math.floor(V.h*sc),dpr=Math.min(2,window.devicePixelRatio||1);
+  [stage,orig].forEach(c=>{c.style.width=cw+'px';c.style.height=ch+'px';c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr)});
+  const ox=orig.getContext('2d');ox.imageSmoothingQuality='high';const q=origFull.width/fr.W;ox.drawImage(origFull,V.x*q,V.y*q,V.w*q,V.h*q,0,0,orig.width,orig.height);paint()}
+new ResizeObserver(()=>{fit();if(cur==='sShoot')layoutGuide()}).observe(document.body);
+
+/* history */
+const snap=()=>JSON.stringify({o:S.objs,s:S.strokes,fx:S.fxs,st:S.style,me:S.man});
+function saveH(){hist.push(snap());if(hist.length>80)hist.shift();$('#undo').disabled=false}
+function undo(){const h=hist.pop();if(!h)return;const d=JSON.parse(h);const re=JSON.stringify([d.fx,d.me])!==JSON.stringify([S.fxs,S.man]);
+  S.objs=d.o;S.strokes=d.s;S.fxs=d.fx;S.fx=S.fxs[single()?S.step:0];S.style=d.st;S.man=d.me;S.sel=-1;renderStrokes();syncControls();selUI();if(re)process(0);else{renderBase();paint()}$('#undo').disabled=!hist.length}
+$('#undo').onclick=undo;
+
+/* pointer */
+let act=null;
+const pt=e=>{const r=stage.getBoundingClientRect();return{x:V.x+(e.clientX-r.left)/r.width*V.w,y:V.y+(e.clientY-r.top)/r.height*V.h}};
+const hitR=()=>22*V.w/stage.getBoundingClientRect().width;
+function hit(o,p){const {w,h}=objSize(o),c=Math.cos(-o.r),s=Math.sin(-o.r),dx=p.x-o.x,dy=p.y-o.y,lx=dx*c-dy*s,ly=dx*s+dy*c,pd=S.frame.W*.015;return Math.abs(lx)<=w/2+pd&&Math.abs(ly)<=h/2+pd}
+stage.addEventListener('pointerdown',e=>{if(!S.frame)return;e.preventDefault();const p=pt(e),R=hitR();try{stage.setPointerCapture(e.pointerId)}catch(_){}
+  if(S.mode==='draw'){saveH();const s={t:S.pen.t,c:S.pen.c,in:S.pen.in,w:S.pen.w*Math.max(V.w,V.h)/1400,p:[[p.x,p.y]]};S.strokes.push(s);act={t:'draw',s};if(s.t==='erase')drawStroke(strokeC.getContext('2d'),s);paint();return}
+  if(S.mode==='tap'){const i=slotAt(p);if(i<0)return;const s=S.frame.slots[i],K=S.tapKind,F=FEAT[K];saveH();
+    S.man[K][i].push({x:p.x-s.x,y:p.y-s.y,r:Math.min(s.w,s.h)*F.r});if(!S.fx[K]){S.fx[K]=K==='eye'?.6:K==='slim'?.5:-.5;syncControls()}S.eyeTaps++;
+    if(S.eyeTaps>=F.taps){setMode('move');say(T(`${F.name} set. Use the slider to adjust.`,`${F.zh}搞掂，用滑桿調校。`))}else say(T(...F.next));process(0);return}
+  const o=S.objs[S.sel];
+  if(o){const h=handles(o);if(dist(p,h.del)<R){saveH();S.objs.splice(S.sel,1);S.sel=-1;selUI();paint();return}
+    if(dist(p,h.sc)<R){act={t:'sc',o,d0:Math.max(1,dist(p,o)),a0:Math.atan2(p.y-o.y,p.x-o.x),s0:o.s,r0:o.r,snap:snap()};return}}
+  for(let i=S.objs.length-1;i>=0;i--){if(hit(S.objs[i],p)){S.sel=i;const o=S.objs[i];act={t:'mv',o,dx:p.x-o.x,dy:p.y-o.y,snap:snap()};selUI();paint();return}}
+  S.sel=-1;selUI();paint()});
+stage.addEventListener('pointermove',e=>{const p=pt(e);if(!act)return;
+  if(act.t==='draw'){const q=act.s.p,l=q[q.length-1];if(Math.hypot(p.x-l[0],p.y-l[1])<2)return;q.push([p.x,p.y]);
+    if(act.s.t==='erase'){const x=strokeC.getContext('2d');x.save();x.globalCompositeOperation='destination-out';x.lineWidth=act.s.w;x.lineCap='round';x.beginPath();x.moveTo(l[0],l[1]);x.lineTo(p.x,p.y);x.stroke();x.restore()}}
+  else if(act.t==='mv'){act.o.x=clamp(p.x-act.dx,0,S.frame.W);act.o.y=clamp(p.y-act.dy,0,S.frame.H);act.moved=true}
+  else if(act.t==='sc'){act.o.s=clamp(act.s0*dist(p,act.o)/act.d0,.12,10);act.o.r=act.r0+Math.atan2(p.y-act.o.y,p.x-act.o.x)-act.a0;act.moved=true}
+  paint()});
+const endAct=()=>{if(!act)return;
+if(act.t==='draw'&&act.s.t!=='erase'){const s=act.s;act=null;drawStroke(strokeC.getContext('2d'),s);paint();return}
+  if(act.moved&&act.snap){hist.push(act.snap);$('#undo').disabled=false}act=null};
+stage.addEventListener('pointerup',endAct);stage.addEventListener('pointercancel',endAct);
+
+/* selection */
+function selUI(){const o=S.objs[S.sel];$('#selbar').classList.toggle('hide',!o);if(o&&o.t==='tx'){$('#txtIn').value=o.v;S.txt={f:o.f,c:o.c,st:o.st,sc:o.sc};syncText()}}
+$('#selbar').onclick=e=>{const b=e.target.closest('button'),o=S.objs[S.sel];if(!b||!o)return;saveH();const a=b.dataset.a;
+  if(a==='sm')o.s/=1.15;else if(a==='bg')o.s*=1.15;else if(a==='rl')o.r-=Math.PI/12;else if(a==='rr')o.r+=Math.PI/12;
+  else if(a==='dup'){const c={...o,x:o.x+S.frame.W*.04,y:o.y+S.frame.W*.04};S.objs.push(c);S.sel=S.objs.length-1}
+  else if(a==='top'){S.objs.splice(S.sel,1);S.objs.push(o);S.sel=S.objs.length-1}
+  else if(a==='del'){S.objs.splice(S.sel,1);S.sel=-1}selUI();paint()};
+document.addEventListener('keydown',e=>{if(cur!=='sEdit'||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  if((e.key==='Delete'||e.key==='Backspace')&&S.objs[S.sel]){saveH();S.objs.splice(S.sel,1);S.sel=-1;selUI();paint();e.preventDefault()}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){undo();e.preventDefault()}});
+
+/* tabs */
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const tab=b.dataset.p;S.tab=tab;$$('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.pane').forEach(p=>p.classList.toggle('hide',p.id!=='p-'+tab));
+  setMode(tab==='draw'?'draw':'move')};
+function slotAt(p){const i=S.frame.slots.findIndex(s=>p.x>=s.x&&p.x<=s.x+s.w&&p.y>=s.y&&p.y<=s.y+s.h);return single()&&i!==S.step?-1:i}
+const say=t=>{$('#faceSt').textContent=t};
+function setMode(m){S.mode=m;$$('[data-tap]').forEach(b=>b.classList.toggle('on',m==='tap'&&b.dataset.tap===S.tapKind));
+  stage.style.cursor=m==='move'?'default':'crosshair';if(m!=='move'){S.sel=-1;selUI()}if(m!=='push')S.hover=null;paint()}
+
+/* controls */
+const SL={};
+function mkSlider(parent,id,label,min,max,val,fn,h=true){const w=document.createElement('div');w.className='sl';w.innerHTML=`<label for="${id}"><span>${label}</span><output>${val}</output></label><input type="range" id="${id}" min="${min}" max="${max}" value="${val}">`;
+  parent.append(w);const i=w.querySelector('input'),o=w.querySelector('output');if(h){i.addEventListener('pointerdown',()=>saveH());i.addEventListener('keydown',()=>saveH())}
+  i.addEventListener('input',()=>{o.textContent=i.value;fn(+i.value)});SL[id]={i,o};return i}
+const setSl=(id,v)=>{if(SL[id]){SL[id].i.value=v;SL[id].o.textContent=v}};
+const MARKS=[];
+function swatches(el,cols,get,set){el.innerHTML='';cols.forEach(c=>{const b=document.createElement('button');b.style.background=c;b.setAttribute('aria-label',c);b.dataset.c=c;b.onclick=()=>{set(c);mark()};el.append(b)});const mark=()=>[...el.children].forEach(b=>b.classList.toggle('on',b.dataset.c===get()));mark();MARKS.push(mark);return mark}
+function optGroup(el,attr,get,set){[...el.querySelectorAll('button')].forEach(b=>b.onclick=()=>{set(b.dataset[attr]);mark()});const mark=()=>[...el.querySelectorAll('button')].forEach(b=>b.classList.toggle('on',b.dataset[attr]===get()));mark();MARKS.push(mark);return mark}
+
+// filter
+function buildFilterGrid(){const g=$('#fGrid');g.innerHTML='';const th=coverCanvas(S.slotSrc[single()?S.step:0],110,110);
+  FILTERS.forEach(([k,n,zh])=>{const b=document.createElement('button');b.className='fbtn';b.dataset.k=k;const c=procSlot(th,0,{...FX0,f:k},false),cv=mk(110,110);cv.getContext('2d').drawImage(c,0,0);
+    const l=document.createElement('span');l.innerHTML=Ls(n,zh);b.append(cv,l);b.onclick=()=>{saveH();S.fx.f=k;markF();process(0,S.step)};g.append(b)});markF()}
+const markF=()=>$$('#fGrid .fbtn').forEach(b=>b.classList.toggle('on',b.dataset.k===S.fx.f));
+mkSlider($('#fSl'),'fT',Ls('Strength','強度'),0,100,100,v=>{S.fx.t=v/100;process(25,S.step)});
+// beauty
+function fxSet(k,v){S.fx[k]=v/100;if(v>0&&S.det==='no')detectFaces();process(60,S.step)}
+[['sm',Ls('Smooth skin','磨皮')],['wh',Ls('Brighten','美白')],['ro',Ls('Rosy glow','紅潤')]].forEach(([k,l])=>mkSlider($('#bSl'),'b_'+k,l,0,100,0,v=>fxSet(k,v)));
+mkSlider($('#eyeSl'),'b_eye',Ls('Big eyes','大眼'),0,100,0,v=>fxSet('eye',v));
+mkSlider($('#noseSl'),'b_nose',Ls('Nose · smaller − / + bigger','鼻 · 細 − / + 大'),-100,100,0,v=>fxSet('nose',v));
+mkSlider($('#slimSl'),'b_slim',Ls('Slim face','瘦面'),0,100,0,v=>fxSet('slim',v));
+mkSlider($('#mouthSl'),'b_mouth',Ls('Mouth · smaller − / + bigger','嘴 · 細 − / + 大'),-100,100,0,v=>fxSet('mouth',v));
+let LM=null,lmP=null;
+async function getLM(){if(LM)return LM;if(!lmP)lmP=(async()=>{const V='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';const v=await import(V+'/vision_bundle.mjs');const fs=await v.FilesetResolver.forVisionTasks(V+'/wasm');
+  LM=await v.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:'CPU'},runningMode:'IMAGE',numFaces:6});return LM})().catch(e=>{lmP=null;throw e});return lmP}
+function faceFrom(L,w,h){const P=i=>({x:L[i].x*w,y:L[i].y*h}),avg=a=>{const p=a.map(P);return{x:p.reduce((s,q)=>s+q.x,0)/p.length,y:p.reduce((s,q)=>s+q.y,0)/p.length}};
+  const eye=(a,b,c)=>{const A=P(a),B=P(b),C=L[c]?P(c):{x:(A.x+B.x)/2,y:(A.y+B.y)/2};return{x:C.x,y:C.y,r:dist(A,B)*1.5}};
+  const fw=dist(P(234),P(454)),top=P(10),chin=P(152),mid=y=>top.x+(chin.x-top.x)*((y-top.y)/((chin.y-top.y)||1));
+  return{fw,c:P(4),oval:{x:(P(234).x+P(454).x)/2,y:(top.y+chin.y)/2,rx:fw/2*1.08,ry:dist(top,chin)/2*1.08},eye:[eye(33,133,468),eye(362,263,473)],
+    nose:[{...avg([1,4,5,195]),r:dist(P(129),P(358))*1.05}],mouth:[{...avg([13,14,61,291]),r:dist(P(61),P(291))*.8}],
+    jaw:{L:[234,93,132,58,172,136,150,149,176,148,152].map(P),R:[454,323,361,288,397,365,379,378,400,377,152].map(P),y0:P(234).y,yj:P(172).y,yc:chin.y,fw},
+    slim:[234,93,132,58,172,136,150,149,176,148,152,454,323,361,288,397,365,379,378,400,377].map(j=>({...P(j),r:fw*.015}))}}
+async function detectFaces(){S.det='busy';say(T('Finding faces…','搵緊塊臉…'));
+  try{const lm=await getLM();S.detected=true;S.det='ok';let n=0;S.slotSrc.forEach((c,i)=>{const r=lm.detect(c);const fl=r.faceLandmarks||[];n+=fl.length;S.faces[i]=fl.map(L=>faceFrom(L,c.width,c.height));S.regions[i]=S.faces[i].map(f=>({...f.oval}))});
+    say(n?T(`Found ${n} face${n>1?'s':''}.`,`搵到 ${n} 塊臉。`):T('No faces found in these photos, so the face effects have nothing to change. Eyes, nose and mouth still work by tapping them.','呢啲相搵唔到臉，所以面部效果冇嘢改。眼、鼻同嘴仍然可以手動點。'));process(0)}
+  catch(e){S.det='fail';say(T('The face finder couldn’t load (it needs internet), so skin effects follow skin colour instead. Tap the eyes, nose or mouth to reshape them.','自動搵臉載入唔到（要上網），所以皮膚效果會跟膚色做。眼、鼻同嘴可以手動點。'));process(0)}}
+$$('[data-tap]').forEach(b=>b.onclick=()=>{const K=b.dataset.tap;if(S.mode==='tap'&&S.tapKind===K){setMode('move');return}S.tapKind=K;S.eyeTaps=0;setMode('tap');
+  say(K==='slim'?T('Tap the left edge of the jaw, then the right edge (around mouth level).','點左邊下巴，再點右邊（大約嘴巴嘅高度）。'):K==='eye'?T('Tap the centre of one eye, then the other.','點一隻眼嘅中間，再點另一隻。'):K==='nose'?T('Tap the tip of the nose.','點鼻頭。'):T('Tap the middle of the mouth.','點嘴巴中間。'))});
+$$('[data-clr]').forEach(b=>b.onclick=()=>{const K=b.dataset.clr;if(!S.man[K].some(a=>a.length))return;saveH();S.man[K]=S.frame.slots.map(()=>[]);process(0)});
+// stickers
+Object.keys(STK).forEach(k=>{const b=document.createElement('button');b.setAttribute('aria-label',k+' sticker');const im=new Image();im.src=STK_IMG[k].src;im.alt='';b.append(im);
+  b.onclick=()=>{saveH();S.objs.push({t:'st',k,x:V.x+V.w/2+(Math.random()-.5)*V.w*.3,y:V.y+V.h/2+(Math.random()-.5)*V.h*.3,s:Math.min(V.w,V.h)*.3/unitS(),r:(Math.random()-.5)*.4});S.sel=S.objs.length-1;selUI();paint()};$('#sGrid').append(b)});
+// frame style
+const restyle=()=>{renderBase();paint()};
+const markShape=optGroup($('#shapeOpts'),'s',()=>S.style.shape,v=>{saveH();S.style.shape=v;shapeUI();restyle()});
+function shapeUI(){const c=S.style.shape==='circle';$('#ringBox').classList.toggle('hide',!c);$('#radBox').classList.toggle('hide',c)}
+RINGS.forEach(([k,l,col,zh])=>{const b=document.createElement('button');b.className='opt';b.dataset.r=k;b.innerHTML=`<span style="display:inline-block;width:14px;height:14px;border-radius:50%;border:4px solid ${col};vertical-align:-2px;margin-right:6px;box-shadow:0 0 0 1px #0f3438"></span>`;b.insertAdjacentHTML('beforeend',Ls(l,zh));$('#ringOpts').append(b)});
+const markRing=optGroup($('#ringOpts'),'r',()=>S.style.ring,v=>{saveH();S.style.ring=v;restyle()});
+mkSlider($('#ringSl'),'ringW',Ls('Ring thickness','框粗幼'),0,14,5,v=>{S.style.ringW=v;restyle()});
+const markBg=swatches($('#bgSw'),COLORS,()=>S.style.bg,c=>{saveH();S.style.bg=c;restyle()});
+PATTERNS.forEach(([k,en,zh])=>{const b=document.createElement('button');b.className='opt';b.dataset.k=k;b.innerHTML=Ls(en,zh);$('#patOpts').append(b)});
+const markPat=optGroup($('#patOpts'),'k',()=>S.style.pat,v=>{saveH();S.style.pat=v;restyle()});
+mkSlider($('#radSl'),'rad',Ls('Photo corners','圓角'),0,120,24,v=>{S.style.rad=v;restyle()});
+$('#capOn').onchange=e=>{saveH();S.style.cap=e.target.checked;restyle()};
+$('#dateOn').onchange=e=>{saveH();S.style.date=e.target.checked;restyle()};
+$('#capTxt').addEventListener('focus',()=>saveH());
+$('#capTxt').oninput=e=>{S.style.text=e.target.value;document.fonts.load(`40px "${S.style.cf}"`,S.style.text||'a').finally(restyle);restyle()};
+FONTS.forEach(([f,l,zh])=>{const b=document.createElement('button');b.className='opt';b.dataset.f=f;b.style.fontFamily=`"${f}"`;b.innerHTML=Ls(l,zh);$('#capFonts').append(b)});
+const markCapF=optGroup($('#capFonts'),'f',()=>S.style.cf,f=>{saveH();S.style.cf=f;document.fonts.load(`40px "${f}"`,S.style.text||'a').finally(restyle)});
+// draw
+const markPenT=optGroup($('#penType'),'t',()=>S.pen.t,v=>{S.pen.t=v;$('#hollowIn').classList.toggle('hide',v!=='hollow')});
+const markIn=optGroup($('#hollowIn'),'i',()=>S.pen.in,v=>{S.pen.in=v});
+swatches($('#penSw'),['#ff6f61','#0f3438','#ffffff','#85ced1','#ffd84d','#ff7aa8','#5fd3a0','#9b7bff','#ff9f43'],()=>S.pen.c,c=>{S.pen.c=c;if(S.pen.t==='erase'){S.pen.t='pen';markPenT()}});
+mkSlider($('#penSl'),'penW',Ls('Pen size','筆嘅粗幼'),4,80,16,v=>{S.pen.w=v},false);
+$('#clrDraw').onclick=()=>{if(!S.strokes.length)return;saveH();S.strokes=[];renderStrokes();paint()};
+// text
+const selTxt=()=>{const o=S.objs[S.sel];return o&&o.t==='tx'?o:null};
+function applyTxt(){const o=selTxt();if(o){Object.assign(o,{f:S.txt.f,c:S.txt.c,st:S.txt.st,sc:S.txt.sc});document.fonts.load(`40px "${o.f}"`,o.v).finally(paint);paint()}}
+let markTxtC,markTxtSc;
+function syncText(){$$('#fontOpts .opt').forEach(b=>b.classList.toggle('on',b.dataset.f===S.txt.f));$('#txtSt').checked=S.txt.st;markTxtC&&markTxtC();markTxtSc&&markTxtSc()}
+FONTS.forEach(([f,l,zh])=>{const b=document.createElement('button');b.className='opt';b.dataset.f=f;b.style.fontFamily=`"${f}"`;b.innerHTML=Ls(`${l} Aa`,`${zh} 字`);b.onclick=()=>{if(selTxt())saveH();S.txt.f=f;syncText();applyTxt()};$('#fontOpts').append(b)});
+markTxtC=swatches($('#txtSw'),INK_COLORS,()=>S.txt.c,c=>{if(selTxt())saveH();S.txt.c=c;applyTxt()});
+markTxtSc=swatches($('#txtScSw'),['#0f3438','#ffffff','#ff6f61','#85ced1'],()=>S.txt.sc,c=>{if(selTxt())saveH();S.txt.sc=c;applyTxt()});
+$('#txtSt').onchange=e=>{if(selTxt())saveH();S.txt.st=e.target.checked;applyTxt()};
+$('#txtIn').addEventListener('focus',()=>{if(selTxt())saveH()});
+$('#txtIn').oninput=e=>{const o=selTxt();if(o&&e.target.value.trim()){o.v=e.target.value;document.fonts.load(`40px "${o.f}"`,o.v).finally(paint);paint()}};
+$('#addTxt').onclick=()=>{const v=$('#txtIn').value.trim();if(!v)return;saveH();const o={t:'tx',v,f:S.txt.f,c:S.txt.c,st:S.txt.st,sc:S.txt.sc,x:V.x+V.w/2,y:V.y+V.h/2,s:Math.min(1,Math.min(V.w,V.h)*.12/unitT()),r:0};S.objs.push(o);S.sel=S.objs.length-1;document.fonts.load(`40px "${o.f}"`,v).finally(paint);selUI();paint()};
+syncText();
+
+function syncControls(){markF();setSl('fT',Math.round(S.fx.t*100));['sm','wh','ro','slim','eye','nose','mouth'].forEach(k=>setSl('b_'+k,Math.round(S.fx[k]*100)));
+  MARKS.forEach(m=>m());setSl('rad',S.style.rad);setSl('ringW',S.style.ringW);shapeUI();$('#capOn').checked=S.style.cap;$('#dateOn').checked=S.style.date;$('#capTxt').value=S.style.text}
+
+/* save + QR */
+/* Output is always a 4 × 6 in print at 300 dpi (1200 × 1800 px, or 1800 × 1200 for landscape).
+   A 2 × 6 strip is printed twice side by side on the 4 × 6 sheet, like a photo-booth print you cut in half. */
+const DPI=300;
+function printLayout(fr){const land=fr.W>fr.H*1.05,PW=land?1800:1200,PH=land?1200:1800;
+  const strip=!land&&fr.H/fr.W>=2.5;return{PW,PH,strip,land}}
+function printCanvas(){paintNow();const fr=S.frame,L=printLayout(fr),c=mk(L.PW,L.PH),x=c.getContext('2d');x.imageSmoothingQuality='high';
+  if(L.strip){const sc=L.PH/fr.H,w=fr.W*sc;x.fillStyle='#ffffff';x.fillRect(0,0,L.PW,L.PH);const gap=(L.PW-2*w)/3;[gap,gap*2+w].forEach(px=>x.drawImage(comp,px,0,w,L.PH))}
+  else{x.fillStyle=S.style.bg;x.fillRect(0,0,L.PW,L.PH);const sc=Math.min(L.PW/fr.W,L.PH/fr.H),w=fr.W*sc,h=fr.H*sc;x.drawImage(comp,(L.PW-w)/2,(L.PH-h)/2,w,h)}
+  return c}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=~0;for(const v of b)c=t[(c^v)&255]^(c>>>8);return(~c)>>>0}})();
+async function withDpi(blob,type){const b=new Uint8Array(await blob.arrayBuffer());
+  if(type==='image/png'){const ppm=Math.round(DPI/0.0254),ch=new Uint8Array(21),dv=new DataView(ch.buffer);dv.setUint32(0,9);ch.set([112,72,89,115],4);dv.setUint32(8,ppm);dv.setUint32(12,ppm);ch[16]=1;dv.setUint32(17,CRC(ch.subarray(4,17)));
+    const out=new Uint8Array(b.length+21);out.set(b.subarray(0,33));out.set(ch,33);out.set(b.subarray(33),54);return new Blob([out],{type})}
+  if(b[6]===74&&b[7]===70&&b[8]===73&&b[9]===70){b[13]=1;b[14]=DPI>>8;b[15]=DPI&255;b[16]=DPI>>8;b[17]=DPI&255}
+  return new Blob([b],{type})}
+async function blobOut(type,q){const c=printCanvas();const b=await new Promise(r=>c.toBlob(r,type,q));return withDpi(b,type)}
+/* ---------- album (kept in this browser with IndexedDB) ---------- */
+const DB=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('my-photobooth',1);r.onupgradeneeded=()=>r.result.createObjectStore('album',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const tx=async(mode,fn)=>{const db=await open();return new Promise((res,rej)=>{const t=db.transaction('album',mode),rq=fn(t.objectStore('album'));t.oncomplete=()=>res(rq&&rq.result);t.onerror=()=>rej(t.error)})};
+  return{put:o=>tx('readwrite',st=>st.put(o)),all:()=>tx('readonly',st=>st.getAll()),del:id=>tx('readwrite',st=>st.delete(id))}})();
+let savedAt=-1,aUrls=[];
+function toast(html,btn,fn){$$('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.innerHTML=`<span>${html}</span>`;if(btn){const b=document.createElement('button');b.innerHTML=btn;b.onclick=()=>{t.remove();fn()};t.append(b)}document.body.append(t);setTimeout(()=>t.remove(),5000)}
+async function updateBadge(){try{const n=(await DB.all()).length,b=$('#albumCount');b.textContent=n;b.classList.toggle('hide',!n)}catch(e){}}
+function fileName(it){const d=new Date(it.id);return `my-photobooth-${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}-${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}.png`}
+async function exportItem(it){const f=new File([it.blob],fileName(it),{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches){await navigator.share({files:[f],title:'My Photobooth'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const u=URL.createObjectURL(it.blob),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+function printItem(it){const u=URL.createObjectURL(it.blob),land=it.w>it.h,fr=document.createElement('iframe');fr.style.cssText='position:fixed;width:0;height:0;border:0;right:0;bottom:0';document.body.append(fr);
+  const d=fr.contentDocument;d.open();d.write(`<!DOCTYPE html><html><head><title>${fileName(it)}</title><style>@page{size:${land?'6in 4in':'4in 6in'};margin:0}html,body{margin:0;padding:0}img{display:block;width:${land?'6in':'4in'};height:${land?'4in':'6in'};object-fit:contain}</style></head><body><img src="${u}"></body></html>`);d.close();
+  const im=d.querySelector('img');const go=()=>{fr.contentWindow.focus();fr.contentWindow.print();setTimeout(()=>{fr.remove();URL.revokeObjectURL(u)},60000)};if(im.complete)go();else im.onload=go}
+async function renderAlbum(){aUrls.forEach(u=>URL.revokeObjectURL(u));aUrls=[];const g=$('#agrid');g.innerHTML='';let items=[];try{items=(await DB.all()).sort((a,b)=>b.id-a.id)}catch(e){}
+  $('#aempty').classList.toggle('hide',items.length>0);
+  items.forEach(it=>{const c=document.createElement('div');c.className='acard';const u=URL.createObjectURL(it.blob);aUrls.push(u);const d=new Date(it.id);
+    c.innerHTML=`<div class="ph"><img alt="" src="${u}"></div><time>${d.toLocaleString(LANG==='zh'?'zh-HK':'en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</time><div class="row"><button class="opt" data-a="exp">${Ls('Export','匯出')}</button><button class="opt" data-a="prt">${Ls('Print','列印')}</button><button class="opt del" data-a="del">${Ls('Delete','刪除')}</button></div>`;
+    c.querySelector('[data-a=exp]').onclick=()=>exportItem(it);c.querySelector('[data-a=prt]').onclick=()=>printItem(it);
+    c.querySelector('[data-a=del]').onclick=async()=>{if(!confirm(T('Delete this photo from your album? This can’t be undone.','喺相簿刪除呢張相？刪除咗就救唔返。')))return;await DB.del(it.id);renderAlbum();updateBadge()};g.append(c)});
+  updateBadge()}
+function leaveOk(){if(cur==='sEdit'&&savedAt===hist.length)return true;
+  return !((cur==='sChoose'||cur==='sEdit'||(cur==='sShoot'&&S.shots.length))&&!confirm(T('Leave this page? Your photos and edits will be lost.','離開呢頁？影咗嘅相同改動會冇咗。')))}
+$('#albumNav').onclick=()=>{if(cur==='sAlbum'||!leaveOk())return;$$('.toast').forEach(t=>t.remove());abortShoot=true;stopCam();show('sAlbum');renderAlbum()};
+$('#aGo').onclick=()=>{show(HOME)};
+updateBadge();
+$('#saveBtn').onclick=async()=>{if(!APP){const b=await blobOut('image/png');const fr=S.frame,L=printLayout(fr);
+    try{await DB.put({id:Date.now(),blob:b,w:L.PW,h:L.PH});savedAt=hist.length;updateBadge();toast(Ls('Saved to your album ✓','已存入相簿 ✓'),Ls('Open album','打開相簿'),()=>{show('sAlbum');renderAlbum()})}
+    catch(e){toast(Ls('Couldn’t save to the album in this browser — downloading instead.','呢個瀏覽器存唔到相簿，改為下載。'));const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=`photobooth-${stamp()}.png`;document.body.append(a);a.click();a.remove()}return}
+  const b=await blobOut('image/png');const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=`photobooth-${stamp()}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)};
+/* app extras: tab icons, compare toggle, install support */
+const ICONS={filter:'<circle cx="9" cy="10" r="5"/><circle cx="15" cy="10" r="5"/><circle cx="12" cy="15" r="5"/>',beauty:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  sticker:'<path d="M12 20s-7-4.4-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 15.6 12 20 12 20z"/>',frame:'<rect x="4" y="4" width="16" height="16" rx="3"/><rect x="8" y="8" width="8" height="8" rx="1"/>',
+  draw:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',text:'<path d="M5 6h14M12 6v13M9 19h6"/>'};
+$$('#tabs button').forEach(b=>b.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[b.dataset.p]}</svg>`));
+$('#tabs').addEventListener('click',()=>requestAnimationFrame(fit));
+let solo=false;const cmpUI=()=>{$('.compare').classList.toggle('solo',solo);$('#cmpBtn').innerHTML=solo?Ls('Show original','顯示原圖'):Ls('Hide original','隱藏原圖')};
+$('#cmpBtn').onclick=()=>{solo=!solo;cmpUI();fit()};cmpUI();
+if(APP&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* home: tap the booth's opening to go in */
+function enterBooth(){const b=$('#booth');if(matchMedia('(prefers-reduced-motion:reduce)').matches){show('sFrame');wiz('w1');return}
+  b.classList.add('go');setTimeout(()=>{show('sFrame');wiz('w1');b.classList.remove('go')},450)}
+$('#enter').addEventListener('click',enterBooth);$('#enter').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enterBooth()}});
+$('#homeBtn').onclick=()=>{if(cur==='sFrame'||cur==='sHome'||cur==='sShoot'){abortShoot=true;show(HOME)}};
+function enterFront(){const f=$('#sFront');if(matchMedia('(prefers-reduced-motion:reduce)').matches){show('sFrame');wiz('w1');return}
+  f.classList.add('go');setTimeout(()=>{show('sFrame');wiz('w1');f.classList.remove('go')},450)}
+$('#door').addEventListener('click',enterFront);
+$('#homeNav').onclick=()=>{if(cur===HOME)return;
+  if(!leaveOk())return;
+  abortShoot=true;stopCam();show(HOME)};
+show(HOME);
+/* init */
+applyLang();
+Promise.all(FONTS.map(([f])=>document.fonts.load(`40px "${f}"`,'best day ever 2026'))).then(()=>{if(cur==='sEdit')restyle()}).catch(()=>{});
+}
+</script>
+</body>
+</html>
